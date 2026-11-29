@@ -15,7 +15,7 @@ Please include:
 - Expected behavior and actual behavior.
 - Relevant diagnostic output or logs, with credentials, personal data, tokens, and private paths removed.
 
-For security-sensitive reports, do not publish exploitable details or sensitive information in a public issue. Contact the maintainer privately before disclosure.
+For security-sensitive reports, do not publish exploitable details or sensitive information in a public issue. Follow the private reporting process in [SECURITY.md](SECURITY.md) before public disclosure.
 
 ## Before proposing a change
 

@@ -38,6 +38,7 @@ Its purpose is to make technical information easier to access, surface potential
 - [Architecture notes](#architecture-notes)
 - [Contributing](#contributing)
 - [Disclaimer](#disclaimer)
+- [Security reporting](#security-reporting)
 - [License](#license)
 
 ## Features
@@ -223,6 +224,10 @@ Please avoid sharing credentials, private configuration values, customer data, o
 ## Disclaimer
 
 Diagnostic findings support technical investigation. A warning does not necessarily indicate a failure, and a passing check does not guarantee that an installation is secure, performant, or error-free. Validate findings against the specific environment before making changes.
+
+## Security reporting
+
+Please do not disclose suspected vulnerabilities in public issues or discussions. See [SECURITY.md](SECURITY.md) for the project's supported reporting process and disclosure guidance.
 
 ## License
 

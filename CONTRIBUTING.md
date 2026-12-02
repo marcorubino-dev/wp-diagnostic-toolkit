@@ -59,4 +59,4 @@ Do not include unrelated formatting changes or generated files unless they are r
 
 The maintainer may request changes, defer a proposal, or close a contribution that does not fit the project's current scope. Opening a pull request does not imply acceptance or a release commitment.
 
-Licensing and contributor terms for submitted contributions will be clarified with the maintainer as needed; please do not assume that opening a pull request changes the license of your work.
+The project is distributed under the GPL-2.0-or-later license. Before submitting code, documentation, or other assets, make sure you have the right to contribute them under terms compatible with that license. If the licensing or provenance of a contribution is unclear, discuss it with the maintainer before opening a pull request.

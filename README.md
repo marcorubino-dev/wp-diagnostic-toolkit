@@ -107,8 +107,10 @@ After a successful run:
 
 1. Open the repository's [Actions](https://github.com/marcorubino-dev/wp-diagnostic-toolkit/actions/workflows/build-plugin-zip.yml) page.
 2. Select the completed **Build Plugin ZIP** run.
-3. Download the `wp-diagnostic-toolkit-` artifact attached to that run.
-4. Extract the ZIP and upload the contained `wp-diagnostic-toolkit` directory to `wp-content/plugins/`, or install it through **Plugins → Add New Plugin → Upload Plugin** using the ZIP file.
+3. Download the `wp-diagnostic-toolkit-` artifact attached to that run. GitHub downloads artifacts as an outer ZIP archive.
+4. Extract the downloaded artifact. It contains the prepared `wp-diagnostic-toolkit.zip` plugin package.
+5. In WordPress, go to **Plugins → Add New Plugin → Upload Plugin** and select the inner `wp-diagnostic-toolkit.zip` file. Alternatively, extract that inner ZIP and upload its `wp-diagnostic-toolkit` directory to `wp-content/plugins/`.
+6. Activate **WP Diagnostic Toolkit** from the WordPress admin dashboard.
 
 Workflow artifacts are retained for 14 days. They are build outputs for evaluation, not tagged releases or a permanent download. A versioned release process has not yet been established.
 

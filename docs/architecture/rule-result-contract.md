@@ -1,4 +1,6 @@
-# RuleResult contract (draft v1)
+# RuleResult contract (migration v1)
+
+**Status:** Implementation-aligned contract for the current normalized diagnostic result model. This document records the migration contract; it does not imply that every future integration or consumer described elsewhere is implemented.
 
 ## Purpose
 

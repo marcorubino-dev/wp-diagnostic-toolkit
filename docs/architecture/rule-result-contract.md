@@ -18,6 +18,11 @@ Normalize diagnostic output so collectors, rules, reporting, and the admin UI do
 - `evidence`: string, list, or structured data; enough context to explain the result without exposing secrets.
 - `module`: stable module identifier such as `environment`, `plugins`, or `server`. Module IDs start with a lowercase letter and use lowercase letters, digits, underscores, and hyphens; dots are reserved as the separator in finding IDs.
 
+## Optional metadata
+
+- `confidence`: `direct`, `inferred`, or `unknown`. It describes the basis for the result, not its technical impact or severity. The default is `unknown`; producers must not claim direct observation or inference unless their implementation can support that distinction.
+- The admin interface and copied reports render these values as **Direct observation**, **Inferred**, and **Not assessed**. Legacy results remain `unknown` until their producers provide an explicit confidence value.
+
 ## Semantics
 
 - `pass` means the check ran and its configured condition passed. Severity must be `none`.

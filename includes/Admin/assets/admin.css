@@ -1090,6 +1090,17 @@ body:has(.wpdt-admin[data-theme-resolved="dark"]) #wpcontent {
     font-weight: 650;
 }
 
+.wpdt-confidence {
+    margin-bottom: 7px;
+    color: var(--wpdt-color-muted);
+    font-size: 11px !important;
+    line-height: 1.5;
+}
+
+.wpdt-confidence strong {
+    color: var(--wpdt-color-ink);
+}
+
 .wpdt-check-interpretation {
     color: var(--wpdt-color-muted);
     line-height: 1.55;

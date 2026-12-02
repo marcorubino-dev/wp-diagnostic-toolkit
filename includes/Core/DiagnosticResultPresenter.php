@@ -32,8 +32,15 @@ final class DiagnosticResultPresenter
             $status = 'info';
         }
 
+        $confidence_labels = array(
+            RuleResult::CONFIDENCE_DIRECT   => 'Direct observation',
+            RuleResult::CONFIDENCE_INFERRED => 'Inferred',
+            RuleResult::CONFIDENCE_UNKNOWN  => 'Not assessed',
+        );
+
         $data['name'] = $data['title'];
         $data['status'] = $status;
+        $data['confidence_label'] = $confidence_labels[$data['confidence']];
 
         if (is_array($data['evidence'])) {
             $data['evidence_data'] = $data['evidence'];

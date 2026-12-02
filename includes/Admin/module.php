@@ -45,6 +45,7 @@ foreach ($results as $check) {
 
     $report_lines[] = 'Check: ' . (isset($check['name']) ? $check['name'] : 'Unnamed check');
     $report_lines[] = 'Status: ' . strtoupper($status);
+    $report_lines[] = 'Evidence basis: ' . (isset($check['confidence_label']) ? $check['confidence_label'] : 'Not assessed');
     if ($outcome !== '') {
         $report_lines[] = 'Outcome: ' . strtoupper($outcome);
     }
@@ -204,6 +205,10 @@ $report_text = implode("\n", $report_lines);
                                 </span>
                             </td>
                             <td>
+                                <div class="wpdt-confidence">
+                                    <strong>Evidence basis:</strong>
+                                    <?php echo esc_html(isset($check['confidence_label']) ? $check['confidence_label'] : 'Not assessed'); ?>
+                                </div>
                                 <div class="wpdt-check-interpretation">
                                     <strong>Interpretation:</strong>
                                     <?php echo esc_html(isset($check['description']) ? $check['description'] : ''); ?>

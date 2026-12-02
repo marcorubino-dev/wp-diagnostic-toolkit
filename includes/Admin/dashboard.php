@@ -104,6 +104,7 @@ foreach ($diagnostics as $diagnostic) {
             ? strtoupper(trim($check['status']))
             : 'UNCLASSIFIED';
         $report_lines[] = 'Status: ' . $report_status;
+        $report_lines[] = 'Evidence basis: ' . (isset($check['confidence_label']) ? $check['confidence_label'] : 'Not assessed');
 
         if (isset($check['outcome']) && is_string($check['outcome'])) {
             $report_lines[] = 'Outcome: ' . strtoupper(trim($check['outcome']));

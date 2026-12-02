@@ -1,0 +1,68 @@
+name: Build Plugin ZIP
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build installable plugin ZIP
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Prepare plugin package
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          package_root="$RUNNER_TEMP/package"
+          plugin_dir="$package_root/wp-diagnostic-toolkit"
+
+          test -f wp-diagnostic-toolkit.php
+          test -d includes
+          test -f includes/Admin/assets/admin.css
+          test -f includes/Admin/assets/admin.js
+          test -f LICENSE
+
+          mkdir -p "$plugin_dir"
+          cp wp-diagnostic-toolkit.php "$plugin_dir/"
+          cp -R includes "$plugin_dir/"
+          cp LICENSE "$plugin_dir/"
+          cp README.md "$plugin_dir/"
+
+          test -f "$plugin_dir/wp-diagnostic-toolkit.php"
+          test -d "$plugin_dir/includes"
+          test -f "$plugin_dir/includes/Admin/assets/admin.css"
+          test -f "$plugin_dir/includes/Admin/assets/admin.js"
+          test ! -e "$plugin_dir/tests"
+          test ! -e "$plugin_dir/.github"
+
+      - name: Create and inspect ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          cd "$RUNNER_TEMP/package"
+          zip -qr "$RUNNER_TEMP/wp-diagnostic-toolkit.zip" wp-diagnostic-toolkit
+
+          unzip -l "$RUNNER_TEMP/wp-diagnostic-toolkit.zip"
+          unzip -Z1 "$RUNNER_TEMP/wp-diagnostic-toolkit.zip" | grep -Fx "wp-diagnostic-toolkit/wp-diagnostic-toolkit.php"
+          unzip -Z1 "$RUNNER_TEMP/wp-diagnostic-toolkit.zip" | grep -Fx "wp-diagnostic-toolkit/includes/Admin/assets/admin.css"
+          unzip -Z1 "$RUNNER_TEMP/wp-diagnostic-toolkit.zip" | grep -Fx "wp-diagnostic-toolkit/includes/Admin/assets/admin.js"
+
+      - name: Upload installable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: wp-diagnostic-toolkit-${{ github.sha }}
+          path: ${{ runner.temp }}/wp-diagnostic-toolkit.zip
+          if-no-files-found: error
+          retention-days: 14

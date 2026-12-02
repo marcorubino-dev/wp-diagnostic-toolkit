@@ -1,6 +1,6 @@
 # Debug Center v1 specification
 
-**Status:** Revised implementation specification  
+**Status:** Implementation reference for the current read-only Debug Center  
 **Product:** WP Diagnostic Toolkit (WPDT)  
 **Scope:** Read-only debug configuration and log-location inspection  
 **Compatibility baseline:** PHP 7.4; minimum WordPress version must be declared by the project before implementation  

@@ -214,8 +214,8 @@ $module_pages = array(
                             sprintf(
                                 '%d issue(s) require attention.%s',
                                 $warning_count,
-                                $unclassified_count > 0
-                                    ? ' ' . $unclassified_count . ' check(s) have an unrecognized or missing status.'
+                                $skipped_count > 0 || $unclassified_count > 0
+                                    ? ' ' . $skipped_count . ' check(s) were skipped and ' . $unclassified_count . ' have an unrecognized or missing status.'
                                     : ''
                             )
                         );

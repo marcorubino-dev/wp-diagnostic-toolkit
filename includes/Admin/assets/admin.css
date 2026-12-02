@@ -211,6 +211,7 @@
 
 .wpdt-summary-pass .wpdt-summary-icon { color: var(--wpdt-color-success); }
 .wpdt-summary-info .wpdt-summary-icon { color: var(--wpdt-color-info); }
+.wpdt-summary-skipped .wpdt-summary-icon { color: var(--wpdt-color-muted); }
 .wpdt-summary-warning .wpdt-summary-icon { color: var(--wpdt-color-warning); }
 .wpdt-summary-error .wpdt-summary-icon { color: var(--wpdt-color-critical); }
 .wpdt-summary-critical .wpdt-summary-icon { color: var(--wpdt-color-critical); }

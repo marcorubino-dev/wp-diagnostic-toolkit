@@ -5,6 +5,7 @@ defined('ABSPATH') || exit;
 $total_checks    = 0;
 $pass_count      = 0;
 $info_count      = 0;
+$skipped_count   = 0;
 $warning_count   = 0;
 $critical_count  = 0;
 $diagnostic_error_count = 0;
@@ -35,6 +36,8 @@ foreach ($diagnostics as $diagnostic) {
             $pass_count++;
         } elseif ($status === 'info') {
             $info_count++;
+        } elseif ($status === 'skipped' || $outcome === 'skipped') {
+            $skipped_count++;
         } elseif ($status === 'warning') {
             $warning_count++;
 
@@ -69,7 +72,7 @@ if ($total_checks === 0) {
 } elseif ($warning_count > 0) {
     $system_status = 'NEEDS ATTENTION';
     $status_class  = 'warning';
-} elseif ($unclassified_count > 0) {
+} elseif ($unclassified_count > 0 || $skipped_count > 0) {
     $system_status = 'NEEDS REVIEW';
     $status_class  = 'warning';
 } else {
@@ -83,6 +86,7 @@ $report_lines = array(
     'Checks: ' . $total_checks,
     'Passed: ' . $pass_count,
     'Info: ' . $info_count,
+    'Skipped: ' . $skipped_count,
     'Warnings: ' . $warning_count,
     'Diagnostic errors: ' . $diagnostic_error_count,
     'Critical: ' . $critical_count,
@@ -215,10 +219,11 @@ $module_pages = array(
                                     : ''
                             )
                         );
-                    } elseif ($unclassified_count > 0) {
+                    } elseif ($skipped_count > 0 || $unclassified_count > 0) {
                         echo esc_html(
                             sprintf(
-                                '%d check(s) have an unrecognized or missing status; review their diagnostic definitions.',
+                                '%d check(s) were skipped and %d have an unrecognized or missing status; review diagnostic coverage.',
+                                $skipped_count,
                                 $unclassified_count
                             )
                         );
@@ -243,6 +248,12 @@ $module_pages = array(
                     <span class="wpdt-summary-icon" aria-hidden="true">ℹ</span>
                     <strong><?php echo esc_html($info_count); ?></strong>
                     <span>info</span>
+                </div>
+
+                <div class="wpdt-summary-item wpdt-summary-info">
+                    <span class="wpdt-summary-icon" aria-hidden="true">↷</span>
+                    <strong><?php echo esc_html($skipped_count); ?></strong>
+                    <span>skipped</span>
                 </div>
 
                 <div class="wpdt-summary-item wpdt-summary-warning">
@@ -296,6 +307,7 @@ $module_pages = array(
                 $module_counts = array(
                     'pass'          => 0,
                     'info'          => 0,
+                    'skipped'       => 0,
                     'warning'       => 0,
                     'critical'         => 0,
                     'diagnostic_error' => 0,
@@ -334,7 +346,7 @@ $module_pages = array(
                     $module_status_class = 'warning';
                     $module_status_label = 'Needs attention';
                     $module_status_icon  = '⚠';
-                } elseif ($module_counts['unclassified'] > 0) {
+                } elseif ($module_counts['unclassified'] > 0 || $module_counts['skipped'] > 0) {
                     $module_status_class = 'review';
                     $module_status_label = 'Needs review';
                     $module_status_icon  = '?';
@@ -354,7 +366,7 @@ $module_pages = array(
                     $module_summary_parts[] = $module_total . ' checks';
                 }
 
-                foreach (array('pass', 'info', 'warning', 'diagnostic_error', 'critical', 'unclassified') as $count_key) {
+                foreach (array('pass', 'info', 'skipped', 'warning', 'diagnostic_error', 'critical', 'unclassified') as $count_key) {
                     if ($module_counts[$count_key] > 0) {
                         $summary_label = $count_key === 'diagnostic_error'
                             ? 'diagnostic errors'

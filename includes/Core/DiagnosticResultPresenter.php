@@ -26,6 +26,8 @@ final class DiagnosticResultPresenter
             $status = $data['severity'];
         } elseif ($data['outcome'] === RuleResult::OUTCOME_ERROR) {
             $status = 'warning';
+        } elseif ($data['outcome'] === RuleResult::OUTCOME_SKIPPED) {
+            $status = 'skipped';
         } else {
             $status = 'info';
         }

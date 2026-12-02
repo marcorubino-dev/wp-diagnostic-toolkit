@@ -587,6 +587,7 @@
 
 .wpdt-check-status-pass { color: var(--wpdt-color-success); }
 .wpdt-check-status-info { color: var(--wpdt-color-info); }
+.wpdt-check-status-skipped { color: var(--wpdt-color-muted); }
 .wpdt-check-status-warning { color: var(--wpdt-color-warning); }
 .wpdt-check-status-critical { color: var(--wpdt-color-critical); }
 .wpdt-check-status-error { color: var(--wpdt-color-critical); }

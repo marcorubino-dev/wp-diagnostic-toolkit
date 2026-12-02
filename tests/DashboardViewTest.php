@@ -185,6 +185,32 @@ wpdt_dashboard_check(
     'renders execution errors and genuine critical findings with distinct issue styles'
 );
 
+$skipped_output = wpdt_render_dashboard(array(
+    array(
+        'id' => 'environment',
+        'name' => 'WordPress Environment',
+        'results' => array(
+            array(
+                'name' => 'Optional integration check',
+                'status' => 'skipped',
+                'outcome' => 'skipped',
+                'description' => 'The integration was not available for inspection.',
+            ),
+        ),
+    ),
+));
+
+wpdt_dashboard_check(
+    strpos($skipped_output, 'NEEDS REVIEW') !== false
+        && strpos($skipped_output, 'Skipped: 1') !== false,
+    'reports skipped checks separately and does not mark skipped-only diagnostics as healthy'
+);
+wpdt_dashboard_check(
+    strpos($skipped_output, '>skipped</span>') !== false
+        && strpos($skipped_output, 'wpdt-module-review') !== false,
+    'shows skipped checks in the summary and marks the affected module for review'
+);
+
 $layout_output = wpdt_render_dashboard(array(
     array(
         'id' => 'environment',

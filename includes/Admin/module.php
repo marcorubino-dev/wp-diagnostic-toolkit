@@ -9,6 +9,7 @@ $results = isset($diagnostic['results']) && is_array($diagnostic['results'])
 $counts = array(
     'pass'     => 0,
     'info'     => 0,
+    'skipped'  => 0,
     'warning'  => 0,
     'critical'        => 0,
     'diagnostic_error' => 0,
@@ -62,13 +63,13 @@ $module_status = $counts['critical'] > 0
         ? 'DIAGNOSTIC ERRORS'
         : ($counts['warning'] > 0
             ? 'NEEDS ATTENTION'
-            : ($counts['unclassified'] > 0 ? 'NEEDS REVIEW' : (empty($results) ? 'NO DATA' : 'OK'))));
+            : ($counts['unclassified'] > 0 || $counts['skipped'] > 0 ? 'NEEDS REVIEW' : (empty($results) ? 'NO DATA' : 'OK'))));
 
 $status_class = $counts['critical'] > 0
     ? 'critical'
     : ($counts['diagnostic_error'] > 0
         ? 'error'
-        : ($counts['warning'] > 0 || $counts['unclassified'] > 0
+        : ($counts['warning'] > 0 || $counts['unclassified'] > 0 || $counts['skipped'] > 0
             ? 'warning'
             : (empty($results) ? 'empty' : 'pass')));
 
@@ -113,8 +114,8 @@ $report_text = implode("\n", $report_lines);
                         echo esc_html('No diagnostic checks are available for this module.');
                     } elseif ($counts['warning'] > 0) {
                         echo esc_html(sprintf('%d warning(s) require attention.', $counts['warning']));
-                    } elseif ($counts['unclassified'] > 0) {
-                        echo esc_html(sprintf('%d check(s) have an unknown or missing status and need review.', $counts['unclassified']));
+                    } elseif ($counts['unclassified'] > 0 || $counts['skipped'] > 0) {
+                        echo esc_html(sprintf('%d check(s) were skipped and %d have an unknown or missing status; review diagnostic coverage.', $counts['skipped'], $counts['unclassified']));
                     } else {
                         echo esc_html(count($results) . ' diagnostic checks. No warnings or unclassified results.');
                     }
@@ -123,11 +124,11 @@ $report_text = implode("\n", $report_lines);
             </div>
 
             <div class="wpdt-summary">
-                <?php foreach (array('pass' => 'passed', 'info' => 'info', 'warning' => 'warnings', 'diagnostic_error' => 'diagnostic errors', 'critical' => 'critical', 'unclassified' => 'unclassified') as $status => $label) : ?>
+                <?php foreach (array('pass' => 'passed', 'info' => 'info', 'skipped' => 'skipped', 'warning' => 'warnings', 'diagnostic_error' => 'diagnostic errors', 'critical' => 'critical', 'unclassified' => 'unclassified') as $status => $label) : ?>
                     <?php $summary_class = $status === 'diagnostic_error' ? 'error' : ($status === 'unclassified' ? 'info' : $status); ?>
                     <div class="wpdt-summary-item wpdt-summary-<?php echo esc_attr($summary_class); ?>">
                         <span class="wpdt-summary-icon" aria-hidden="true">
-                            <?php echo $status === 'pass' ? '✓' : ($status === 'warning' ? '⚠' : ($status === 'diagnostic_error' ? '!' : ($status === 'critical' ? '✕' : ($status === 'unclassified' ? '?' : 'ℹ')))); ?>
+                            <?php echo $status === 'pass' ? '✓' : ($status === 'warning' ? '⚠' : ($status === 'diagnostic_error' ? '!' : ($status === 'critical' ? '✕' : ($status === 'unclassified' ? '?' : ($status === 'skipped' ? '↷' : 'ℹ'))))); ?>
                         </span>
                         <strong><?php echo esc_html($counts[$status]); ?></strong>
                         <span><?php echo esc_html($label); ?></span>
@@ -185,7 +186,7 @@ $report_text = implode("\n", $report_lines);
                             }
                             $icon = $status === 'critical'
                                 ? '✕'
-                                : ($status === 'warning' ? '⚠' : ($status === 'pass' ? '✓' : ($status === 'unclassified' ? '?' : 'ℹ')));
+                                : ($status === 'warning' ? '⚠' : ($status === 'pass' ? '✓' : ($status === 'unclassified' ? '?' : ($status === 'skipped' ? '↷' : 'ℹ'))));
                         }
                         ?>
                         <tr>

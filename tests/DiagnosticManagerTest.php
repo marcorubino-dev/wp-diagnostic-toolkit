@@ -296,8 +296,8 @@ $skipped_result = new RuleResult(array(
     'module' => 'native',
 ));
 wpdt_manager_check(
-    $presenter->present($skipped_result)['status'] === 'info',
-    'presents skipped checks as informational without changing their normalized outcome'
+    $presenter->present($skipped_result)['status'] === 'skipped',
+    'preserves skipped checks as a distinct presentation status without changing their normalized outcome'
 );
 
 

@@ -2,7 +2,7 @@
 
 # WP Diagnostic Toolkit
 
-**Evidence-driven, modular diagnostics for WordPress developers and small agencies.**
+**Read-only, evidence-driven diagnostics for WordPress environments.**
 
 <img src="https://img.shields.io/badge/Platform-WordPress-21759B?logo=wordpress&logoColor=white" alt="WordPress" />
 <img src="https://img.shields.io/badge/PHP-7.4%2B-777BB4?logo=php&logoColor=white" alt="PHP 7.4+" />
@@ -21,6 +21,7 @@ Its purpose is to make technical information easier to access, surface potential
 ## At a glance
 
 - **Platform:** WordPress
+- **Plugin version:** 0.3.0 (current development version, as declared in the plugin header)
 - **Minimum PHP version:** 7.4, according to the current plugin header
 - **Approach:** Modular, read-only diagnostics
 - **License:** GPL-2.0-or-later

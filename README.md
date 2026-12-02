@@ -72,12 +72,30 @@ Actual compatibility depends on the WordPress version, PHP runtime, and the func
 
 ## Installation
 
-1. Download or clone this repository.
-2. Place the `wp-diagnostic-toolkit` directory inside `wp-content/plugins/`.
-3. Activate **WP Diagnostic Toolkit** from the WordPress admin dashboard.
-4. Open the toolkit menu in the WordPress admin area to review diagnostic results.
+The repository currently provides source code; it does not publish a prepared, versioned installation ZIP yet.
 
-For local development, install the plugin in a test WordPress environment before using it on a production site.
+### Install from a Git clone
+
+1. Clone the repository into your WordPress plugins directory:
+
+   ```bash
+   git clone https://github.com/marcorubino-dev/wp-diagnostic-toolkit.git wp-diagnostic-toolkit
+   ```
+
+2. Activate **WP Diagnostic Toolkit** from the WordPress admin dashboard.
+3. Open the toolkit menu in the WordPress admin area to review diagnostic results.
+
+### Install from the GitHub source ZIP
+
+1. Use **Code → Download ZIP** on the repository page.
+2. Extract the archive.
+3. Rename the extracted `wp-diagnostic-toolkit-main` directory to `wp-diagnostic-toolkit`.
+4. Upload that directory to `wp-content/plugins/`.
+5. Activate **WP Diagnostic Toolkit** from the WordPress admin dashboard.
+
+The GitHub source ZIP is a repository snapshot, not an official release package. A dedicated installation ZIP and versioned releases will be added after the distribution workflow is defined.
+
+For development and initial evaluation, install the plugin in a test WordPress environment. Do not treat the current development snapshot as a production-ready release.
 
 ## Testing
 

@@ -52,9 +52,9 @@ Its purpose is to make technical information easier to access, surface potential
 | **Server** | PHP configuration, resource limits, and extension availability. |
 | **Filesystem** | Available and total disk space reported for the filesystem containing the WordPress installation. |
 | **WooCommerce and multilingual** | WooCommerce availability, detection of selected multilingual plugins, and guidance for investigating language-switch/cart symptoms. |
-| **Debug Center** | Read-only inspection of WordPress/PHP debugging configuration and safe metadata checks for an eligible debug-log target. Log contents are never opened or displayed. |
+| **Debug Center** | Inspects `WP_DEBUG`, `WP_DEBUG_LOG`, `WP_DEBUG_DISPLAY`, `WP_ENVIRONMENT_TYPE`, PHP `log_errors`, and a sanitized classification of PHP's `error_log` setting. Checks metadata only for eligible regular-file targets inside the canonical `wp-content` boundary; external paths and symlinks are not inspected, and log contents are never read or displayed. |
 | **Dashboard** | A centralized view of diagnostic results, grouped by status, with report-copy actions. |
-| **Settings** | An administration section for toolkit-related settings, including appearance preferences. |
+| **Settings** | Client-side appearance preference (System, Light, or Dark), stored in the browser when local storage is available. |
 
 Results use statuses such as `pass`, `info`, `warning`, and `critical` to help distinguish normal conditions from potential issues.
 
@@ -195,16 +195,16 @@ The current module does not modify products, prices, translations, sessions, or 
 
 The toolkit currently includes environment, HTTP/SSL, plugin, theme, server, filesystem, and initial WooCommerce/multilingual diagnostics, plus a read-only Debug Center. Diagnostic coverage, compatibility handling, result classification, and administration workflows may change as the project evolves.
 
-The current implementation provides a foundation for a modular diagnostic tool. It should not yet be considered a comprehensive audit or monitoring solution.
+The current release includes the diagnostic modules and read-only Debug Center listed above. The public integration API and the separate operations/action engine remain architecture proposals; they are not shipped capabilities of this release. The toolkit provides a foundation for technical investigation, not a comprehensive audit or monitoring solution.
 
 ## Architecture notes
 
 The repository includes focused architecture documents for areas where contracts and security boundaries matter:
 
-- [Normalized diagnostic result contract](docs/architecture/rule-result-contract.md) — result fields, validation, and compatibility expectations.
-- [Debug Center v1 specification](docs/architecture/debug-center-v1-specification.md) — read-only scope, filesystem boundary, privacy rules, and acceptance criteria.
-- [Public integration contract](docs/architecture/public-integration-contract.md) — proposed API for external consumers. **Architecture proposal; not implemented.**
-- [Companion action engine specification](docs/architecture/action-engine-specification.md) — proposed separation between diagnostics and operations. **Design document; not a claim of shipped functionality.**
+- [Normalized diagnostic result contract](docs/architecture/rule-result-contract.md) — implementation-aligned result fields, validation, and legacy compatibility.
+- [Debug Center v1 specification](docs/architecture/debug-center-v1-specification.md) — reference for the implemented read-only inspection scope, filesystem boundary, and privacy rules.
+- [Public integration contract](docs/architecture/public-integration-contract.md) — proposed API for external consumers. **Not implemented in the current release.**
+- [Companion action engine specification](docs/architecture/action-engine-specification.md) — proposed separation between diagnostics and write-enabled operations. **Not implemented in WPDT.**
 
 ## Contributing
 

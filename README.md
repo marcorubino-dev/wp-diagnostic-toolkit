@@ -9,6 +9,7 @@
 <img src="https://img.shields.io/badge/License-GPL--2.0--or--later-2B7A4B" alt="GPL 2.0 or later" />
 <img src="https://img.shields.io/badge/Status-Active%20development-64748B" alt="Active development" />
 <a href="https://github.com/marcorubino-dev/wp-diagnostic-toolkit/actions/workflows/php-tests.yml"><img src="https://github.com/marcorubino-dev/wp-diagnostic-toolkit/actions/workflows/php-tests.yml/badge.svg?branch=main" alt="PHP Tests" /></a>
+<a href="https://github.com/marcorubino-dev/wp-diagnostic-toolkit/actions/workflows/build-plugin-zip.yml"><img src="https://github.com/marcorubino-dev/wp-diagnostic-toolkit/actions/workflows/build-plugin-zip.yml/badge.svg?branch=main" alt="Build Plugin ZIP" /></a>
 
 </div>
 
@@ -31,6 +32,7 @@ Its purpose is to make technical information easier to access, surface potential
 - [Features](#features)
 - [Requirements](#requirements)
 - [Installation](#installation)
+- [Build artifact](#build-artifact)
 - [Testing](#testing)
 - [How it works](#how-it-works)
 - [WooCommerce and multilingual troubleshooting](#woocommerce-and-multilingual-troubleshooting)
@@ -72,7 +74,7 @@ Actual compatibility depends on the WordPress version, PHP runtime, and the func
 
 ## Installation
 
-The repository currently provides source code; it does not publish a prepared, versioned installation ZIP yet.
+The repository does not currently publish a versioned GitHub Release. A GitHub Actions workflow is configured to build an installation ZIP from the source tree; its artifact is available from a successful workflow run for a limited time.
 
 ### Install from a Git clone
 
@@ -93,9 +95,22 @@ The repository currently provides source code; it does not publish a prepared, v
 4. Upload that directory to `wp-content/plugins/`.
 5. Activate **WP Diagnostic Toolkit** from the WordPress admin dashboard.
 
-The GitHub source ZIP is a repository snapshot, not an official release package. A dedicated installation ZIP and versioned releases will be added after the distribution workflow is defined.
+The GitHub source ZIP is a repository snapshot, not the prepared installation package. It includes repository files that are not required by the plugin.
 
 For development and initial evaluation, install the plugin in a test WordPress environment. Do not treat the current development snapshot as a production-ready release.
+
+## Build artifact
+
+The [Build Plugin ZIP workflow](.github/workflows/build-plugin-zip.yml) prepares a plugin directory containing the main plugin file, the `includes/` directory, the license, and this README. It excludes the test suite and GitHub workflow files from the package.
+
+After a successful run:
+
+1. Open the repository's [Actions](https://github.com/marcorubino-dev/wp-diagnostic-toolkit/actions/workflows/build-plugin-zip.yml) page.
+2. Select the completed **Build Plugin ZIP** run.
+3. Download the `wp-diagnostic-toolkit-` artifact attached to that run.
+4. Extract the ZIP and upload the contained `wp-diagnostic-toolkit` directory to `wp-content/plugins/`, or install it through **Plugins → Add New Plugin → Upload Plugin** using the ZIP file.
+
+Workflow artifacts are retained for 14 days. They are build outputs for evaluation, not tagged releases or a permanent download. A versioned release process has not yet been established.
 
 ## Testing
 
@@ -172,7 +187,19 @@ The manager registers diagnostic modules, supports execution of selected registe
 
 ### Admin interface
 
-The administration layer presents diagnostic results in the WordPress dashboard, keeping presentation separate from the diagnostic checks themselves. Diagnostic reports can also be copied for sharing or further investigation.
+The plugin adds a **WP Diagnostic Toolkit** menu for users with the `manage_options` capability. Its dashboard runs the registered diagnostics together and summarizes their statuses. Dedicated screens allow individual modules to be reviewed:
+
+- Environment
+- Plugins
+- Server
+- HTTP & SSL
+- Themes
+- Disk Space
+- Multilingual & WooCommerce
+- Debug Center
+- Settings
+
+Module screens present observed values, status, interpretation, recommendations, and available evidence. The dashboard and module screens provide copy actions for sharing diagnostic reports or evidence.
 
 ### Debug Center
 

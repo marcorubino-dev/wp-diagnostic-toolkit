@@ -250,7 +250,7 @@ $module_pages = array(
                     <span>info</span>
                 </div>
 
-                <div class="wpdt-summary-item wpdt-summary-info">
+                <div class="wpdt-summary-item wpdt-summary-skipped">
                     <span class="wpdt-summary-icon" aria-hidden="true">↷</span>
                     <strong><?php echo esc_html($skipped_count); ?></strong>
                     <span>skipped</span>
@@ -325,6 +325,8 @@ $module_pages = array(
 
                     if ($module_check_outcome === 'error') {
                         $module_counts['diagnostic_error']++;
+                    } elseif ($module_check_outcome === 'skipped' || $module_check_status === 'skipped') {
+                        $module_counts['skipped']++;
                     } elseif (isset($module_counts[$module_check_status])) {
                         $module_counts[$module_check_status]++;
                     } else {

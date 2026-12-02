@@ -33,6 +33,8 @@ foreach ($results as $check) {
 
     if ($outcome === 'error') {
         $counts['diagnostic_error']++;
+    } elseif ($outcome === 'skipped' || $status === 'skipped') {
+        $counts['skipped']++;
     } else {
         if (! isset($counts[$status])) {
             $status = 'unclassified';
@@ -180,6 +182,9 @@ $report_text = implode("\n", $report_lines);
                         if ($outcome === 'error') {
                             $status = 'error';
                             $icon = '!';
+                        } elseif ($outcome === 'skipped' || $status === 'skipped') {
+                            $status = 'skipped';
+                            $icon = '↷';
                         } else {
                             if (! isset($counts[$status])) {
                                 $status = 'unclassified';

@@ -127,6 +127,12 @@ class DiagnosticManager
 
             try {
                 $module_name = $diagnostic->get_name();
+            } catch (\Throwable $exception) {
+                // Presentation metadata must not prevent diagnostic execution.
+                $module_name = $module_id;
+            }
+
+            try {
                 $legacy_results = $diagnostic->run();
             } catch (\Throwable $exception) {
                 $execution_error = $exception;

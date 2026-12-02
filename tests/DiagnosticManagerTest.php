@@ -242,6 +242,50 @@ wpdt_manager_check(
     'rejects a native RuleResult whose module differs from its registered diagnostic'
 );
 
+$name_failure_runs = 0;
+$name_failure_manager = new DiagnosticManager();
+$name_failure_manager->register(new class($name_failure_runs) implements DiagnosticInterface {
+    private $run_count;
+
+    public function __construct(&$run_count)
+    {
+        $this->run_count = &$run_count;
+    }
+
+    public function get_id()
+    {
+        return 'name_failure';
+    }
+
+    public function get_name()
+    {
+        throw new RuntimeException('Simulated metadata failure.');
+    }
+
+    public function run()
+    {
+        $this->run_count++;
+
+        return array(
+            array(
+                'id' => 'name_failure.healthy_check',
+                'name' => 'Healthy check',
+                'status' => 'pass',
+                'description' => 'The diagnostic still ran.',
+            ),
+        );
+    }
+});
+$name_failure_output = $name_failure_manager->run_all();
+
+wpdt_manager_check(
+    $name_failure_runs === 1
+        && $name_failure_output['name_failure']['name'] === 'name_failure'
+        && $name_failure_output['name_failure']['results'][0]['name'] === 'Healthy check'
+        && $name_failure_output['name_failure']['results'][0]['status'] === 'pass',
+    'continues diagnostic execution when module presentation metadata throws'
+);
+
 $presenter = new DiagnosticResultPresenter();
 $skipped_result = new RuleResult(array(
     'id' => 'native.optional_check',

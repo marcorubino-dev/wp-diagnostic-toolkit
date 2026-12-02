@@ -322,9 +322,13 @@ class Admin
         $diagnostic = $diagnostics[$module_id];
 
         $page_descriptions = array(
-            'environment' => 'System configuration and runtime diagnostics.',
-            'plugins' => 'Plugin inventory and update diagnostics.',
-            'server' => 'PHP and server configuration diagnostics.',
+            'environment' => 'WordPress, PHP, database, HTTPS, debugging, and loopback diagnostics.',
+            'plugins' => 'Installed and active plugin inventory, including update availability for active plugins.',
+            'server' => 'PHP resource limits and required or recommended PHP extension availability.',
+            'http_ssl' => 'Home URL HTTP response and HTTPS certificate validation diagnostics.',
+            'themes' => 'Installed themes, active theme details, parent-theme integrity, and update availability.',
+            'disk_space' => 'Available and total filesystem capacity for the WordPress installation path.',
+            'multilingual_woocommerce' => 'Detection of WooCommerce and multilingual integrations, with explicit limits around cart sessions and product translation mapping.',
         );
 
         $this->render_template(

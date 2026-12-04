@@ -74,23 +74,46 @@ if (isset($result['status'])) {
     );
 }
 
-if (
-    isset($result['evidence'])
-    && preg_match('/Free: ([0-9]+(?:\\.[0-9]+)?)%/', $result['evidence'], $matches)
-) {
-    $free_percent = (float) $matches[1];
-    $expected_status = $free_percent < 5
-        ? 'critical'
-        : ($free_percent < 10 ? 'warning' : 'info');
+$evidence = isset($result['evidence']) ? $result['evidence'] : null;
+$has_structured_evidence = is_array($evidence)
+    && isset($evidence['schema'], $evidence['summary'], $evidence['source'], $evidence['method'], $evidence['limitations'])
+    && 'wpdt.evidence.v1' === $evidence['schema']
+    && is_string($evidence['summary'])
+    && '' !== $evidence['summary']
+    && is_string($evidence['source'])
+    && is_string($evidence['method'])
+    && array_key_exists('observed_value', $evidence)
+    && (is_scalar($evidence['observed_value']) || null === $evidence['observed_value'])
+    && is_array($evidence['limitations']);
 
+wpdt_disk_check(
+    $has_structured_evidence,
+    'returns evidence using the versioned structured contract'
+);
+
+if ($has_structured_evidence && is_string($evidence['observed_value'])) {
     wpdt_disk_check(
-        $expected_status === $result['status'],
-        'classifies filesystem capacity using the documented thresholds'
+        false === strpos($evidence['observed_value'], ABSPATH),
+        'does not expose the absolute WordPress installation path'
     );
-} else {
+
+    if (preg_match('/Free: [^;]+; free: ([0-9]+(?:\\.[0-9]+)?)%/', $evidence['observed_value'], $matches)) {
+        $free_percent = (float) $matches[1];
+        $expected_status = $free_percent < 5
+            ? 'critical'
+            : ($free_percent < 10 ? 'warning' : 'info');
+
+        wpdt_disk_check(
+            $expected_status === $result['status'],
+            'classifies filesystem capacity using the documented thresholds'
+        );
+    }
+}
+
+if ('Not available' === $result['value']) {
     wpdt_disk_check(
-        'Not available' === $result['value'],
-        'reports unavailable capacity when filesystem metrics cannot be read'
+        null === $evidence['observed_value'],
+        'does not claim an observed capacity value when metrics are unavailable'
     );
 }
 

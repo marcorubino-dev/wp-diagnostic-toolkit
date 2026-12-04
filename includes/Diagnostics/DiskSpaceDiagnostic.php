@@ -31,6 +31,28 @@ class DiskSpaceDiagnostic implements DiagnosticInterface
     }
 
     /**
+     * Build a versioned evidence record for filesystem capacity checks.
+     *
+     * @param string $summary        Human-readable evidence summary.
+     * @param string $method         Filesystem inspection method.
+     * @param mixed  $observed_value Scalar values actually observed.
+     * @param array  $limitations    Limits of the observation.
+     *
+     * @return array
+     */
+    private function create_evidence($summary, $method, $observed_value, $limitations = array())
+    {
+        return array(
+            'schema'         => 'wpdt.evidence.v1',
+            'summary'        => $summary,
+            'source'         => 'WordPress installation filesystem',
+            'method'         => $method,
+            'observed_value' => is_scalar($observed_value) ? $observed_value : null,
+            'limitations'    => $limitations,
+        );
+    }
+
+    /**
      * Run disk space checks.
      *
      * @return array
@@ -43,10 +65,16 @@ class DiskSpaceDiagnostic implements DiagnosticInterface
             return array(
                 array(
                     'name'           => 'Filesystem disk space',
-                    'id' => 'disk_space.filesystem_capacity',
+                    'id'             => 'disk_space.filesystem_capacity',
                     'value'          => 'Not available',
                     'status'         => 'info',
                     'description'    => 'PHP does not provide the filesystem space functions required by this check.',
+                    'evidence'       => $this->create_evidence(
+                        'Filesystem capacity could not be inspected because the required PHP functions are unavailable.',
+                        'Function availability checks for disk_free_space() and disk_total_space()',
+                        null,
+                        array('No filesystem capacity values were collected.')
+                    ),
                     'recommendation' => 'Check disk capacity through the hosting control panel or server monitoring.',
                 ),
             );
@@ -69,7 +97,12 @@ class DiskSpaceDiagnostic implements DiagnosticInterface
                     'value'          => 'Not available',
                     'status'         => 'info',
                     'description'    => 'The filesystem did not provide reliable total and free space values for the WordPress installation path.',
-                    'evidence'       => 'Checked disk_free_space() and disk_total_space() for the WordPress installation path.',
+                    'evidence'       => $this->create_evidence(
+                        'The filesystem did not return valid total and free capacity values for the WordPress installation location.',
+                        'disk_free_space() and disk_total_space()',
+                        null,
+                        array('The returned values were unavailable, inconsistent, or reported a non-positive total capacity. The cause is not inferred.')
+                    ),
                     'recommendation' => 'Check disk capacity through the hosting control panel or server monitoring.',
                 ),
             );
@@ -101,12 +134,22 @@ class DiskSpaceDiagnostic implements DiagnosticInterface
                     $free_percent
                 ),
                 'recommendation' => $recommendation,
-                'evidence'       => sprintf(
-                    'Used: %s (%.1f%%) | Free: %.1f%% | Path: %s',
-                    $this->format_bytes($used_space),
-                    $used_percent,
-                    $free_percent,
-                    $path
+                'evidence'       => $this->create_evidence(
+                    'Filesystem capacity metrics were read for the location containing the WordPress installation.',
+                    'disk_free_space() and disk_total_space()',
+                    sprintf(
+                        'Used: %s (%.1f%%); free: %s (%.1f%%); total: %s',
+                        $this->format_bytes($used_space),
+                        $used_percent,
+                        $this->format_bytes($free_space),
+                        $free_percent,
+                        $this->format_bytes($total_space)
+                    ),
+                    array(
+                        'The measurement describes the filesystem visible to PHP for the WordPress installation path; it may not represent hosting-account quotas or per-directory limits.',
+                        'Other processes may change filesystem usage immediately after the measurement.',
+                        'The absolute installation path is intentionally not included in the evidence.'
+                    )
                 ),
             ),
         );

@@ -65,10 +65,10 @@ $evidence_result = $presenter->present(new RuleResult(array(
     ),
 )));
 
-$expected_evidence = "The PHP runtime version was read.\\n"
-    . "Source: PHP_VERSION\\n"
-    . "Method: PHP runtime constant\\n"
-    . "Observed value: 8.2.29\\n"
+$expected_evidence = "The PHP runtime version was read.\n"
+    . "Source: PHP_VERSION\n"
+    . "Method: PHP runtime constant\n"
+    . "Observed value: 8.2.29"
     . "Limitations: This does not assess the hosting provider support policy.";
 
 if ($evidence_result['evidence'] !== $expected_evidence

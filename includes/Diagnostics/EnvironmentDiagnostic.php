@@ -178,7 +178,14 @@ class EnvironmentDiagnostic implements DiagnosticInterface
                 'recommendation' => $php_version_supported
                     ? 'No action required.'
                     : 'Upgrade PHP to a supported version.',
-                'evidence'       => 'PHP_VERSION',
+                'evidence'       => array(
+                    'schema'         => 'wpdt.evidence.v1',
+                    'summary'        => 'The PHP runtime version was read from the PHP_VERSION constant.',
+                    'source'         => 'PHP_VERSION',
+                    'method'         => 'PHP runtime constant',
+                    'observed_value' => $php_version,
+                    'limitations'    => array(),
+                ),
             ),
             array(
                 'name'        => 'Database version',

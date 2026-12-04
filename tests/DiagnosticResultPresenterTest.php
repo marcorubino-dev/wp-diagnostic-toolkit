@@ -48,5 +48,35 @@ if ($inferred_result['confidence_label'] !== 'Inferred') {
     exit(1);
 }
 
-echo "PASS: preserves skipped status and presents all confidence levels accurately.\n";
+$evidence_result = $presenter->present(new RuleResult(array(
+    'id' => 'environment.php_version',
+    'title' => 'PHP version',
+    'outcome' => RuleResult::OUTCOME_PASS,
+    'severity' => RuleResult::SEVERITY_NONE,
+    'description' => 'PHP version meets the configured requirement.',
+    'module' => 'environment',
+    'evidence' => array(
+        'schema' => RuleResult::EVIDENCE_SCHEMA_V1,
+        'summary' => 'The PHP runtime version was read.',
+        'source' => 'PHP_VERSION',
+        'method' => 'PHP runtime constant',
+        'observed_value' => '8.2.29',
+        'limitations' => array('This does not assess the hosting provider support policy.'),
+    ),
+)));
+
+$expected_evidence = "The PHP runtime version was read.\\n"
+    . "Source: PHP_VERSION\\n"
+    . "Method: PHP runtime constant\\n"
+    . "Observed value: 8.2.29\\n"
+    . "Limitations: This does not assess the hosting provider support policy.";
+
+if ($evidence_result['evidence'] !== $expected_evidence
+    || $evidence_result['evidence_data']['schema'] !== RuleResult::EVIDENCE_SCHEMA_V1
+) {
+    fwrite(STDERR, "FAIL: formats structured evidence and retains the original envelope.\\n");
+    exit(1);
+}
+
+echo "PASS: preserves skipped status, presents confidence levels, and formats structured evidence.\\n";
 exit(0);

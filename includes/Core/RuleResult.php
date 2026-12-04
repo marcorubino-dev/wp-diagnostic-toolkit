@@ -27,6 +27,8 @@ final class RuleResult
     const CONFIDENCE_INFERRED = 'inferred';
     const CONFIDENCE_UNKNOWN = 'unknown';
 
+    const EVIDENCE_SCHEMA_V1 = 'wpdt.evidence.v1';
+
     /** @var array<string, mixed> */
     private $data;
 
@@ -117,6 +119,10 @@ final class RuleResult
             throw new \InvalidArgumentException('Field "evidence" must be a string, array, or null.');
         }
 
+        if (is_array($evidence) && array_key_exists('schema', $evidence)) {
+            $this->validate_structured_evidence($evidence);
+        }
+
         $this->data = array(
             'id'             => $data['id'],
             'title'          => $data['title'],
@@ -129,6 +135,57 @@ final class RuleResult
             'evidence'       => $evidence,
             'module'         => $data['module'],
         );
+    }
+
+    /**
+     * Validate the versioned structured evidence envelope.
+     *
+     * Legacy strings and unversioned arrays remain accepted during migration.
+     *
+     * @param array $evidence Evidence envelope.
+     * @return void
+     * @throws \InvalidArgumentException When the envelope is malformed.
+     */
+    private function validate_structured_evidence(array $evidence)
+    {
+        $allowed_keys = array('schema', 'summary', 'source', 'method', 'observed_value', 'limitations');
+
+        if ($evidence['schema'] !== self::EVIDENCE_SCHEMA_V1) {
+            throw new \InvalidArgumentException('Unsupported structured evidence schema.');
+        }
+
+        if (array_diff(array_keys($evidence), $allowed_keys)) {
+            throw new \InvalidArgumentException('Structured evidence contains unsupported fields.');
+        }
+
+        if (!isset($evidence['summary']) || !is_string($evidence['summary']) || trim($evidence['summary']) === '') {
+            throw new \InvalidArgumentException('Structured evidence requires a non-empty summary.');
+        }
+
+        foreach (array('source', 'method') as $field) {
+            if (isset($evidence[$field]) && (!is_string($evidence[$field]) || trim($evidence[$field]) === '')) {
+                throw new \InvalidArgumentException(sprintf('Structured evidence field "%s" must be a non-empty string when provided.', $field));
+            }
+        }
+
+        if (array_key_exists('observed_value', $evidence)
+            && !is_scalar($evidence['observed_value'])
+            && $evidence['observed_value'] !== null
+        ) {
+            throw new \InvalidArgumentException('Structured evidence field "observed_value" must be scalar or null.');
+        }
+
+        if (isset($evidence['limitations'])) {
+            if (!is_array($evidence['limitations'])) {
+                throw new \InvalidArgumentException('Structured evidence field "limitations" must be an array.');
+            }
+
+            foreach ($evidence['limitations'] as $limitation) {
+                if (!is_string($limitation) || trim($limitation) === '') {
+                    throw new \InvalidArgumentException('Each structured evidence limitation must be a non-empty string.');
+                }
+            }
+        }
     }
 
     /**

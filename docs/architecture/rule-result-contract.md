@@ -15,8 +15,21 @@ Normalize diagnostic output so collectors, rules, reporting, and the admin UI do
 - `description`: what was checked and what the result means.
 - `value`: scalar or null; the observed value, when applicable.
 - `recommendation`: string or null; a proposed next step, not an automatic action.
-- `evidence`: string, list, or structured data; enough context to explain the result without exposing secrets.
+- `evidence`: legacy string, legacy unversioned array, or a versioned structured evidence record. Evidence must explain what supports the result without exposing secrets.
 - `module`: stable module identifier such as `environment`, `plugins`, or `server`. Module IDs start with a lowercase letter and use lowercase letters, digits, underscores, and hyphens; dots are reserved as the separator in finding IDs.
+
+## Evidence structure
+
+New producers should use the versioned `wpdt.evidence.v1` associative array:
+
+- `schema`: required identifier, exactly `wpdt.evidence.v1`.
+- `summary`: required human-readable statement describing the evidence.
+- `source`: optional identifier for the value source, such as `PHP_VERSION`.
+- `method`: optional API, function, constant, or operation used to obtain the evidence.
+- `observed_value`: optional scalar or null; the value actually observed by the check.
+- `limitations`: optional list of non-empty strings describing what the evidence does not establish.
+
+The v1 envelope rejects unknown fields and malformed values. Legacy strings and unversioned arrays remain accepted during migration; they are not silently upgraded to structured evidence. Observation timestamps are intentionally excluded until producers can supply a reliable collection time. Structured evidence is formatted as readable text for existing admin templates while the original envelope remains available to integrations.
 
 ## Optional metadata
 
@@ -81,6 +94,7 @@ Other integrated diagnostics previously relied on the legacy adapter's title-der
 
 1. The contract is documented before runtime refactoring.
 2. Existing diagnostics can be adapted without losing their current label, value, description, recommendation, or evidence.
+3. Versioned structured evidence validates its schema, required summary, optional source and method, observed value, and limitations; legacy evidence remains compatible.
 3. Unknown outcomes/severities are rejected or safely normalized; they are not silently presented as healthy.
 4. Reporting can count passed checks, findings by severity, errors, and skipped checks separately.
 5. Unit tests cover valid states, invalid combinations, and legacy mapping before the new contract becomes the dashboard's source of truth.

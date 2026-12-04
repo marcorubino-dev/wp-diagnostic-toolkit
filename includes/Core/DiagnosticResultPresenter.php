@@ -44,16 +44,51 @@ final class DiagnosticResultPresenter
 
         if (is_array($data['evidence'])) {
             $data['evidence_data'] = $data['evidence'];
-            $encoded_evidence = json_encode(
-                $data['evidence'],
-                JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
-            );
 
-            $data['evidence'] = $encoded_evidence !== false
-                ? $encoded_evidence
-                : 'Structured evidence could not be encoded.';
+            if (isset($data['evidence']['schema']) && $data['evidence']['schema'] === RuleResult::EVIDENCE_SCHEMA_V1) {
+                $data['evidence'] = $this->format_structured_evidence($data['evidence']);
+            } else {
+                $encoded_evidence = json_encode(
+                    $data['evidence'],
+                    JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+                );
+
+                $data['evidence'] = $encoded_evidence !== false
+                    ? $encoded_evidence
+                    : 'Structured evidence could not be encoded.';
+            }
         }
 
         return $data;
+    }
+
+    /**
+     * Format validated v1 evidence for existing text-based admin templates.
+     *
+     * @param array $evidence Evidence envelope.
+     * @return string
+     */
+    private function format_structured_evidence(array $evidence)
+    {
+        $lines = array($evidence['summary']);
+
+        if (isset($evidence['source'])) {
+            $lines[] = 'Source: ' . $evidence['source'];
+        }
+        if (isset($evidence['method'])) {
+            $lines[] = 'Method: ' . $evidence['method'];
+        }
+        if (array_key_exists('observed_value', $evidence) && $evidence['observed_value'] !== null) {
+            $value = is_bool($evidence['observed_value'])
+                ? ($evidence['observed_value'] ? 'true' : 'false')
+                : (string) $evidence['observed_value'];
+            $lines[] = 'Observed value: ' . $value;
+        }
+        if (!empty($evidence['limitations'])) {
+            $lines[] = 'Limitations: ' . implode('; ', $evidence['limitations']);
+        }
+
+        return implode("\n", $lines);
+    }
     }
 }

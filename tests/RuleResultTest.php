@@ -78,6 +78,18 @@ expect_invalid_result(
     valid_result_data(array('evidence' => 123)),
     'rejects evidence that is neither a string nor an array'
 );
+expect_invalid_result(
+    valid_result_data(array('evidence' => array('schema' => RuleResult::EVIDENCE_SCHEMA_V1, 'source' => 'PHP_VERSION'))),
+    'rejects structured evidence without a summary'
+);
+expect_invalid_result(
+    valid_result_data(array('evidence' => array('schema' => 'wpdt.evidence.v2', 'summary' => 'A summary.'))),
+    'rejects an unsupported structured evidence schema'
+);
+expect_invalid_result(
+    valid_result_data(array('evidence' => array('schema' => RuleResult::EVIDENCE_SCHEMA_V1, 'summary' => 'A summary.', 'limitations' => array('')))),
+    'rejects empty structured evidence limitations'
+);
 
 $result = new RuleResult(valid_result_data());
 check_result($result->get('outcome') === 'pass', 'accepts a valid passing result');
@@ -97,6 +109,21 @@ check_result(
     $renamed_result->get('id') === $result->get('id')
         && $changed_state_result->get('id') === $result->get('id'),
     'keeps check identity independent from title and diagnostic state'
+);
+
+$structured_evidence = new RuleResult(valid_result_data(array(
+    'evidence' => array(
+        'schema' => RuleResult::EVIDENCE_SCHEMA_V1,
+        'summary' => 'PHP runtime version was read.',
+        'source' => 'PHP_VERSION',
+        'method' => 'PHP runtime constant',
+        'observed_value' => '8.2.29',
+        'limitations' => array(),
+    ),
+)));
+check_result(
+    $structured_evidence->get('evidence')['schema'] === RuleResult::EVIDENCE_SCHEMA_V1,
+    'accepts a valid versioned structured evidence record'
 );
 
 $unknown_confidence = new RuleResult(valid_result_data(array('confidence' => RuleResult::CONFIDENCE_UNKNOWN)));

@@ -135,6 +135,14 @@ wpdt_environment_assert_stable_ids($results);
 wpdt_environment_check('6.8.2' === wpdt_environment_result($results, 'WordPress version')['value'], 'reports the WordPress version');
 wpdt_environment_check('8.0.36' === wpdt_environment_result($results, 'Database version')['value'], 'reports the database version');
 wpdt_environment_check('pass' === wpdt_environment_result($results, 'Loopback request')['status'], 'classifies a successful loopback response as pass');
+$php_version_result = wpdt_environment_result($results, 'PHP version');
+wpdt_environment_check(
+    isset($php_version_result['evidence']['schema'])
+        && $php_version_result['evidence']['schema'] === 'wpdt.evidence.v1'
+        && $php_version_result['evidence']['source'] === 'PHP_VERSION'
+        && $php_version_result['evidence']['observed_value'] === PHP_VERSION,
+    'reports PHP version evidence with explicit source, method, and observed value'
+);
 wpdt_environment_check('pass' === wpdt_environment_result($results, 'Home URL HTTPS')['status'], 'detects an HTTPS home URL');
 wpdt_environment_check('pass' === wpdt_environment_result($results, 'Site URL HTTPS')['status'], 'detects an HTTPS site URL');
 wpdt_environment_check(5 === $GLOBALS['wpdt_environment_last_request']['args']['timeout'], 'uses the configured loopback timeout');

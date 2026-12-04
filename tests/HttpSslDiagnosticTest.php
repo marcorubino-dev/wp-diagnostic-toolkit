@@ -65,6 +65,11 @@ function wp_remote_retrieve_response_code($response)
     return isset($response['response']['code']) ? $response['response']['code'] : 0;
 }
 
+function wp_json_encode($value)
+{
+    return json_encode($value);
+}
+
 function wp_remote_retrieve_header($response, $header)
 {
     $key = strtolower($header);
@@ -108,10 +113,31 @@ function wpdt_http_result($results, $name)
     return null;
 }
 
+function wpdt_http_assert_structured_evidence($results)
+{
+    foreach ($results as $result) {
+        $evidence = isset($result['evidence']) ? $result['evidence'] : null;
+        wpdt_http_check(
+            is_array($evidence)
+                && isset($evidence['schema'], $evidence['summary'], $evidence['source'], $evidence['method'], $evidence['limitations'])
+                && 'wpdt.evidence.v1' === $evidence['schema']
+                && is_string($evidence['summary'])
+                && '' !== $evidence['summary']
+                && is_string($evidence['source'])
+                && is_string($evidence['method'])
+                && array_key_exists('observed_value', $evidence)
+                && (is_scalar($evidence['observed_value']) || null === $evidence['observed_value'])
+                && is_array($evidence['limitations']),
+            'result exposes valid structured evidence'
+        );
+    }
+}
+
 $diagnostic = new \WPDT\Diagnostics\HttpSslDiagnostic();
 
 $results = $diagnostic->run();
 wpdt_http_assert_stable_ids($results);
+wpdt_http_assert_structured_evidence($results);
 wpdt_http_check('pass' === wpdt_http_result($results, 'Home URL HTTP response')['status'], 'classifies a successful HTTPS response as pass');
 wpdt_http_check('pass' === wpdt_http_result($results, 'SSL certificate validation')['status'], 'reports TLS verification as passed after a successful HTTPS request');
 wpdt_http_check(1 === $GLOBALS['wpdt_http_head_calls'], 'uses HEAD for the initial request');
@@ -123,7 +149,7 @@ $GLOBALS['wpdt_http_head_response'] = array('response' => array('code' => 301), 
 $results = $diagnostic->run();
 $http_result = wpdt_http_result($results, 'Home URL HTTP response');
 wpdt_http_check('warning' === $http_result['status'], 'classifies an HTTP redirect as warning');
-wpdt_http_check(false === strpos($http_result['evidence'], 'Location:'), 'does not expose the raw redirect location in evidence');
+wpdt_http_check(false === strpos(wp_json_encode($http_result['evidence']), 'www.example.test'), 'does not expose the raw redirect location in evidence');
 
 $GLOBALS['wpdt_http_head_response'] = array('response' => array('code' => 404), 'headers' => array());
 $results = $diagnostic->run();
@@ -149,7 +175,7 @@ $results = $diagnostic->run();
 $http_result = wpdt_http_result($results, 'Home URL HTTP response');
 wpdt_http_check(1 === $GLOBALS['wpdt_http_get_calls'] - $before_get, 'falls back to GET when HEAD returns 405');
 wpdt_http_check('pass' === $http_result['status'], 'classifies a successful GET fallback as pass');
-wpdt_http_check(false !== strpos($http_result['evidence'], 'GET fallback used'), 'documents the GET fallback in evidence');
+wpdt_http_check(false !== strpos(implode(' ', $http_result['evidence']['limitations']), 'GET was used'), 'documents the GET fallback in structured evidence');
 wpdt_http_check(true === $GLOBALS['wpdt_http_last_args']['reject_unsafe_urls'], 'keeps unsafe-URL rejection enabled for the GET fallback');
 
 $GLOBALS['wpdt_http_head_response'] = new WP_Error('http_request_failed', 'Connection timed out: token=private-value');
@@ -157,8 +183,8 @@ $results = $diagnostic->run();
 $http_error_result = wpdt_http_result($results, 'Home URL HTTP response');
 $ssl_error_result = wpdt_http_result($results, 'SSL certificate validation');
 wpdt_http_check('warning' === $http_error_result['status'], 'classifies a generic transport error as warning');
-wpdt_http_check(false === strpos($http_error_result['evidence'], 'private-value'), 'does not expose raw transport error details in HTTP evidence');
-wpdt_http_check(false === strpos($ssl_error_result['evidence'], 'private-value'), 'does not expose raw transport error details in SSL evidence');
+wpdt_http_check(false === strpos(wp_json_encode($http_error_result['evidence']), 'private-value'), 'does not expose raw transport error details in HTTP evidence');
+wpdt_http_check(false === strpos(wp_json_encode($ssl_error_result['evidence']), 'private-value'), 'does not expose raw transport error details in SSL evidence');
 wpdt_http_check('info' === wpdt_http_result($results, 'SSL certificate validation')['status'], 'does not claim certificate failure for a generic connection error');
 
 $GLOBALS['wpdt_http_head_response'] = new WP_Error('http_request_failed', 'SSL certificate verify failed');

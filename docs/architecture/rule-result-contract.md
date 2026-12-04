@@ -31,6 +31,8 @@ New producers should use the versioned `wpdt.evidence.v1` associative array:
 
 The v1 envelope rejects unknown fields and malformed values. Legacy strings and unversioned arrays remain accepted during migration; they are not silently upgraded to structured evidence. Observation timestamps are intentionally excluded until producers can supply a reliable collection time. Structured evidence is formatted as readable text for existing admin templates while the original envelope remains available to integrations.
 
+The environment loopback check records the WordPress HTTP API source, GET method, returned HTTP status when available, and limitations of interpreting that response. It does not expose raw transport error messages or claim that a successful home-page response verifies authenticated routes or background processing.
+
 ## Optional metadata
 
 - `confidence`: `direct`, `inferred`, or `unknown`. It describes the basis for the result, not its technical impact or severity. The default is `unknown`; producers must not claim direct observation or inference unless their implementation can support that distinction.

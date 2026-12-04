@@ -134,7 +134,16 @@ wpdt_environment_assert_stable_ids($results);
 
 wpdt_environment_check('6.8.2' === wpdt_environment_result($results, 'WordPress version')['value'], 'reports the WordPress version');
 wpdt_environment_check('8.0.36' === wpdt_environment_result($results, 'Database version')['value'], 'reports the database version');
-wpdt_environment_check('pass' === wpdt_environment_result($results, 'Loopback request')['status'], 'classifies a successful loopback response as pass');
+$loopback = wpdt_environment_result($results, 'Loopback request');
+wpdt_environment_check('pass' === $loopback['status'], 'classifies a successful loopback response as pass');
+wpdt_environment_check(
+    $loopback['evidence']['schema'] === 'wpdt.evidence.v1'
+        && $loopback['evidence']['source'] === 'wp_remote_get'
+        && $loopback['evidence']['method'] === 'WordPress HTTP API GET request'
+        && $loopback['evidence']['observed_value'] === 200,
+    'reports successful loopback evidence with source, method, and HTTP status'
+);
+wpdt_environment_check(!empty($loopback['evidence']['limitations']), 'documents the limits of a successful loopback response');
 $php_version_result = wpdt_environment_result($results, 'PHP version');
 wpdt_environment_check(
     isset($php_version_result['evidence']['schema'])
@@ -151,7 +160,13 @@ wpdt_environment_check(1024 === $GLOBALS['wpdt_environment_last_request']['args'
 
 $GLOBALS['wpdt_environment_response'] = array('response' => array('code' => 302));
 $results = $diagnostic->run();
-wpdt_environment_check('warning' === wpdt_environment_result($results, 'Loopback request')['status'], 'classifies a loopback redirect as warning');
+$loopback = wpdt_environment_result($results, 'Loopback request');
+wpdt_environment_check('warning' === $loopback['status'], 'classifies a loopback redirect as warning');
+wpdt_environment_check(
+    302 === $loopback['evidence']['observed_value']
+        && strpos($loopback['evidence']['limitations'][0], 'final destination') !== false,
+    'records the redirect status and its evaluation limitation'
+);
 
 $GLOBALS['wpdt_environment_response'] = array('response' => array('code' => 404));
 $results = $diagnostic->run();
@@ -173,7 +188,13 @@ $GLOBALS['wpdt_environment_response'] = new WP_Error('http_request_failed', 'Con
 $results = $diagnostic->run();
 $loopback = wpdt_environment_result($results, 'Loopback request');
 wpdt_environment_check('warning' === $loopback['status'], 'classifies a failed loopback request as warning');
-wpdt_environment_check('Loopback request failed; inspect server logs for transport details.' === $loopback['evidence'], 'uses safe generic evidence for a failed loopback request');
+wpdt_environment_check(
+    $loopback['evidence']['schema'] === 'wpdt.evidence.v1'
+        && $loopback['evidence']['source'] === 'wp_remote_get'
+        && $loopback['evidence']['observed_value'] === null,
+    'reports transport failures without exposing raw error details'
+);
+wpdt_environment_check(!empty($loopback['evidence']['limitations']), 'documents unavailable transport details');
 
 $GLOBALS['wpdt_environment_home_url'] = 'http://example.test';
 $GLOBALS['wpdt_environment_site_url'] = 'http://example.test/wp';

@@ -33,12 +33,11 @@ class EnvironmentDiagnostic implements DiagnosticInterface
     /**
      * Evaluate a loopback response.
      *
-     * @param mixed  $response    WordPress HTTP response or WP_Error.
-     * @param string $request_url Loopback request URL.
+     * @param mixed $response WordPress HTTP response or WP_Error.
      *
      * @return array
      */
-    private function evaluate_loopback_response($response, $request_url)
+    private function evaluate_loopback_response($response)
     {
         if (is_wp_error($response)) {
             return array(
@@ -46,7 +45,14 @@ class EnvironmentDiagnostic implements DiagnosticInterface
                 'value'          => 'Request failed',
                 'description'    => 'WordPress could not successfully reach its own site.',
                 'recommendation' => 'Review loopback requests, DNS, firewall, or server configuration.',
-                'evidence'       => 'Loopback request failed; inspect server logs for transport details.',
+                'evidence'       => array(
+                    'schema'         => 'wpdt.evidence.v1',
+                    'summary'        => 'The WordPress HTTP API returned a transport error for the loopback request.',
+                    'source'         => 'wp_remote_get',
+                    'method'         => 'WordPress HTTP API GET request',
+                    'observed_value' => null,
+                    'limitations'    => array('The underlying transport error details are not exposed in this diagnostic result.'),
+                ),
             );
         }
 
@@ -58,7 +64,14 @@ class EnvironmentDiagnostic implements DiagnosticInterface
                 'value'          => $status_code > 0 ? $status_code : 'Invalid response',
                 'description'    => 'The loopback request did not return a valid final HTTP response.',
                 'recommendation' => 'Inspect the loopback response and server or proxy behavior before treating this check as successful.',
-                'evidence'       => $request_url . ' | HTTP ' . $status_code,
+                'evidence'       => array(
+                    'schema' => 'wpdt.evidence.v1',
+                    'summary' => 'The loopback GET request did not return a valid final HTTP response.',
+                    'source' => 'wp_remote_get',
+                    'method' => 'WordPress HTTP API GET request',
+                    'observed_value' => $status_code,
+                    'limitations' => array('An informational or missing status code does not establish whether the WordPress application completed the request.'),
+                ),
             );
         }
 
@@ -68,7 +81,14 @@ class EnvironmentDiagnostic implements DiagnosticInterface
                 'value'          => $status_code,
                 'description'    => 'WordPress reached its own site but received a server error.',
                 'recommendation' => 'Inspect server logs and WordPress errors.',
-                'evidence'       => $request_url . ' | HTTP ' . $status_code,
+                'evidence'       => array(
+                    'schema' => 'wpdt.evidence.v1',
+                    'summary' => 'The loopback GET request received an HTTP server error response.',
+                    'source' => 'wp_remote_get',
+                    'method' => 'WordPress HTTP API GET request',
+                    'observed_value' => $status_code,
+                    'limitations' => array('The HTTP status alone does not identify the server-side cause.'),
+                ),
             );
         }
 
@@ -78,7 +98,14 @@ class EnvironmentDiagnostic implements DiagnosticInterface
                 'value'          => $status_code,
                 'description'    => 'WordPress reached its own site but received an HTTP client error.',
                 'recommendation' => 'Review the loopback URL, authentication, and server configuration.',
-                'evidence'       => $request_url . ' | HTTP ' . $status_code,
+                'evidence'       => array(
+                    'schema' => 'wpdt.evidence.v1',
+                    'summary' => 'The loopback GET request received an HTTP client error response.',
+                    'source' => 'wp_remote_get',
+                    'method' => 'WordPress HTTP API GET request',
+                    'observed_value' => $status_code,
+                    'limitations' => array('The HTTP status alone does not identify whether authentication, routing, or application rules caused the response.'),
+                ),
             );
         }
 
@@ -88,7 +115,14 @@ class EnvironmentDiagnostic implements DiagnosticInterface
                 'value'          => $status_code,
                 'description'    => 'WordPress reached its own site but received an HTTP redirect.',
                 'recommendation' => 'Review the loopback URL and redirect configuration.',
-                'evidence'       => $request_url . ' | HTTP ' . $status_code,
+                'evidence'       => array(
+                    'schema' => 'wpdt.evidence.v1',
+                    'summary' => 'The loopback GET request received an HTTP redirect response.',
+                    'source' => 'wp_remote_get',
+                    'method' => 'WordPress HTTP API GET request',
+                    'observed_value' => $status_code,
+                    'limitations' => array('The final destination and behavior after redirection are not evaluated by this check.'),
+                ),
             );
         }
 
@@ -97,7 +131,14 @@ class EnvironmentDiagnostic implements DiagnosticInterface
             'value'          => $status_code,
             'description'    => 'WordPress successfully reached its own site.',
             'recommendation' => 'No action required.',
-            'evidence'       => $request_url . ' | HTTP ' . $status_code,
+            'evidence'       => array(
+                'schema' => 'wpdt.evidence.v1',
+                'summary' => 'The loopback GET request received a successful HTTP response.',
+                'source' => 'wp_remote_get',
+                'method' => 'WordPress HTTP API GET request',
+                'observed_value' => $status_code,
+                'limitations' => array('A successful response does not verify authenticated routes, scheduled events, or background processing.'),
+            ),
         );
     }
 
@@ -136,10 +177,7 @@ class EnvironmentDiagnostic implements DiagnosticInterface
             )
         );
 
-        $loopback_result = $this->evaluate_loopback_response(
-            $loopback_response,
-            $loopback_url
-        );
+        $loopback_result = $this->evaluate_loopback_response($loopback_response);
 
         $loopback_status = $loopback_result['status'];
         $loopback_value = $loopback_result['value'];

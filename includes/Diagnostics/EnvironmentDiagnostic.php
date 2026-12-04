@@ -204,6 +204,14 @@ class EnvironmentDiagnostic implements DiagnosticInterface
                 'value'       => get_bloginfo('version'),
                 'status'      => 'info',
                 'description' => 'Installed WordPress version.',
+                'evidence'     => array(
+                    'schema'         => 'wpdt.evidence.v1',
+                    'summary'        => 'The installed WordPress version was read through the WordPress get_bloginfo() API.',
+                    'source'         => 'get_bloginfo(\'version\')',
+                    'method'         => 'WordPress core version API',
+                    'observed_value' => get_bloginfo('version'),
+                    'limitations'    => array('The version string does not establish whether core files are unmodified or fully up to date.'),
+                ),
             ),
             array(
                 'name'           => 'PHP version',
@@ -231,6 +239,14 @@ class EnvironmentDiagnostic implements DiagnosticInterface
                 'value'       => $wpdb->db_version(),
                 'status'      => 'info',
                 'description' => 'Database server version reported by WordPress.',
+                'evidence'    => array(
+                    'schema'         => 'wpdt.evidence.v1',
+                    'summary'        => 'The database server version was reported by the WordPress database abstraction.',
+                    'source'         => '$wpdb->db_version()',
+                    'method'         => 'WordPress database abstraction',
+                    'observed_value' => $wpdb->db_version(),
+                    'limitations'    => array('The reported version does not verify database health, replication state, or query performance.'),
+                ),
             ),
             array(
                 'name'        => 'WP_DEBUG',
@@ -240,6 +256,14 @@ class EnvironmentDiagnostic implements DiagnosticInterface
                 'description' => $debug_enabled
                     ? 'Debug mode is enabled. Check the environment before exposing errors publicly.'
                     : 'WordPress debug mode is disabled.',
+                'evidence'    => array(
+                    'schema'         => 'wpdt.evidence.v1',
+                    'summary'        => 'The WP_DEBUG constant was checked to determine whether WordPress debug mode is enabled.',
+                    'source'         => 'WP_DEBUG',
+                    'method'         => 'PHP constant lookup',
+                    'observed_value' => defined('WP_DEBUG') ? WP_DEBUG : false,
+                    'limitations'    => array('An undefined WP_DEBUG constant is treated as disabled by this diagnostic.'),
+                ),
             ),
             array(
                 'name'        => 'WP_MEMORY_LIMIT',
@@ -247,6 +271,14 @@ class EnvironmentDiagnostic implements DiagnosticInterface
                 'value'       => $memory_limit,
                 'status'      => 'info',
                 'description' => 'WordPress memory limit constant, if explicitly defined.',
+                'evidence'    => array(
+                    'schema'         => 'wpdt.evidence.v1',
+                    'summary'        => 'The WP_MEMORY_LIMIT constant was checked for an explicitly configured WordPress memory limit.',
+                    'source'         => 'WP_MEMORY_LIMIT',
+                    'method'         => 'PHP constant lookup',
+                    'observed_value' => defined('WP_MEMORY_LIMIT') ? WP_MEMORY_LIMIT : null,
+                    'limitations'    => array('This reports the WordPress constant only; it does not measure the effective PHP process memory limit.'),
+                ),
             ),
             array(
                 'name'           => 'Home URL HTTPS',
@@ -259,7 +291,14 @@ class EnvironmentDiagnostic implements DiagnosticInterface
                 'recommendation' => $home_url_https
                     ? 'No action required.'
                     : 'Configure the home URL to use HTTPS.',
-                'evidence'       => $home_url,
+                'evidence'       => array(
+                    'schema'         => 'wpdt.evidence.v1',
+                    'summary'        => 'The URL scheme returned by get_home_url() was inspected for HTTPS configuration.',
+                    'source'         => 'get_home_url()',
+                    'method'         => 'WordPress URL API and scheme parsing',
+                    'observed_value' => wp_parse_url($home_url, PHP_URL_SCHEME),
+                    'limitations'    => array('The configured URL scheme does not verify external reachability, redirects, or TLS certificate validity.'),
+                ),
             ),
             array(
                 'name'           => 'Site URL HTTPS',
@@ -272,7 +311,14 @@ class EnvironmentDiagnostic implements DiagnosticInterface
                 'recommendation' => $site_url_https
                     ? 'No action required.'
                     : 'Configure the site URL to use HTTPS.',
-                'evidence'       => $site_url,
+                'evidence'       => array(
+                    'schema'         => 'wpdt.evidence.v1',
+                    'summary'        => 'The URL scheme returned by get_site_url() was inspected for HTTPS configuration.',
+                    'source'         => 'get_site_url()',
+                    'method'         => 'WordPress URL API and scheme parsing',
+                    'observed_value' => wp_parse_url($site_url, PHP_URL_SCHEME),
+                    'limitations'    => array('The configured URL scheme does not verify external reachability, redirects, or TLS certificate validity.'),
+                ),
             ),
             array(
                 'name'           => 'Loopback request',

@@ -9,7 +9,7 @@
 require_once __DIR__ . '/../includes/Core/DiagnosticInterface.php';
 require_once __DIR__ . '/../includes/Diagnostics/ServerDiagnostic.php';
 
-use WPDT\Diagnostics\ServerDiagnostic;
+use WPDT\\Diagnostics\\ServerDiagnostic;
 
 $passed = 0;
 $failed = 0;
@@ -31,7 +31,7 @@ function wpdt_server_check($condition, $message)
 $diagnostic = new ServerDiagnostic();
 
 wpdt_server_check(
-    $diagnostic instanceof \WPDT\Core\DiagnosticInterface,
+    $diagnostic instanceof \\WPDT\\Core\\DiagnosticInterface,
     'server diagnostic implements the diagnostic interface'
 );
 wpdt_server_check(
@@ -96,6 +96,24 @@ foreach ($results as $index => $result) {
     );
 
     $names[] = $result['name'];
+
+    $has_structured_evidence = isset($result['evidence'])
+        && is_array($result['evidence'])
+        && isset($result['evidence']['schema'], $result['evidence']['summary'], $result['evidence']['source'], $result['evidence']['method'])
+        && 'wpdt.evidence.v1' === $result['evidence']['schema']
+        && is_string($result['evidence']['summary'])
+        && '' !== $result['evidence']['summary']
+        && is_string($result['evidence']['source'])
+        && is_string($result['evidence']['method'])
+        && array_key_exists('observed_value', $result['evidence'])
+        && (is_scalar($result['evidence']['observed_value']) || null === $result['evidence']['observed_value'])
+        && isset($result['evidence']['limitations'])
+        && is_array($result['evidence']['limitations']);
+
+    wpdt_server_check(
+        $has_structured_evidence,
+        'result ' . $index . ' exposes valid structured evidence'
+    );
 }
 
 $expected_settings = array(

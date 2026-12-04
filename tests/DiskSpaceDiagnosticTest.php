@@ -28,6 +28,10 @@ function wpdt_disk_check($condition, $message)
     fwrite(STDERR, 'FAIL: ' . $message . PHP_EOL);
 }
 
+if (! defined('ABSPATH')) {
+    define('ABSPATH', __DIR__ . DIRECTORY_SEPARATOR);
+}
+
 $diagnostic = new DiskSpaceDiagnostic();
 
 wpdt_disk_check(

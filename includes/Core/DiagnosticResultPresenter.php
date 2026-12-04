@@ -90,5 +90,4 @@ final class DiagnosticResultPresenter
 
         return implode("\n", $lines);
     }
-    }
 }

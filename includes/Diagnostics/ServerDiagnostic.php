@@ -4,9 +4,9 @@
  * PHP and server configuration diagnostics.
  */
 
-namespace WPDT\\Diagnostics;
+namespace WPDT\Diagnostics;
 
-use WPDT\\Core\\DiagnosticInterface;
+use WPDT\Core\DiagnosticInterface;
 
 class ServerDiagnostic implements DiagnosticInterface
 {

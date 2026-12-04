@@ -21,6 +21,29 @@ class HttpSslDiagnostic implements DiagnosticInterface
     }
 
     /**
+     * Build a versioned evidence record for an HTTP or TLS check.
+     *
+     * @param string $summary        Human-readable evidence summary.
+     * @param string $source         WordPress API or configured input.
+     * @param string $method         Request or validation method.
+     * @param mixed  $observed_value Scalar value actually observed.
+     * @param array  $limitations    Limits of the observation.
+     *
+     * @return array
+     */
+    private function create_evidence($summary, $source, $method, $observed_value, $limitations = array())
+    {
+        return array(
+            'schema'         => 'wpdt.evidence.v1',
+            'summary'        => $summary,
+            'source'         => $source,
+            'method'         => $method,
+            'observed_value' => is_scalar($observed_value) ? $observed_value : null,
+            'limitations'    => $limitations,
+        );
+    }
+
+    /**
      * Run read-only HTTP and TLS checks against the configured home URL.
      *
      * @return array
@@ -49,7 +72,7 @@ class HttpSslDiagnostic implements DiagnosticInterface
                 'value'          => 'Request failed',
                 'status'         => 'warning',
                 'description'    => 'The configured home URL could not be reached with the WordPress HTTP API.',
-                'evidence'       => $url . ' | ' . $method . ' | Request failed; inspect server logs for transport details.',
+                'evidence'       => $this->create_evidence('The configured home URL request failed.', 'WordPress HTTP API', $method, null, array('Transport details are intentionally omitted; inspect server logs. The failure does not establish whether the remote server is unavailable or whether the cause is local network configuration.')),
                 'recommendation' => 'Check DNS, hosting availability, firewall rules, redirects, and server response.',
             );
         } else {
@@ -67,16 +90,6 @@ class HttpSslDiagnostic implements DiagnosticInterface
                             ? 'The home URL did not return a valid final HTTP response.'
                             : 'The home URL responded successfully.')));
 
-            $evidence = $url . ' | ' . $method . ' | HTTP ' . $status_code;
-
-            if ($used_fallback) {
-                $evidence .= ' | GET fallback used because HEAD is not supported.';
-            }
-
-            $location = wp_remote_retrieve_header($response, 'location');
-            if ($status_code >= 300 && $status_code < 400 && ! empty($location)) {
-                $evidence .= ' | Redirect response received; inspect redirect configuration.';
-            }
 
             $results[] = array(
                 'name'           => 'Home URL HTTP response',
@@ -84,7 +97,7 @@ class HttpSslDiagnostic implements DiagnosticInterface
                 'value'          => $status_code,
                 'status'         => $status,
                 'description'    => $description,
-                'evidence'       => $evidence,
+                'evidence'       => $this->create_evidence('The configured home URL returned an HTTP response.', 'WordPress HTTP API', $method, $status_code, array('The status code alone does not establish that all pages, authenticated routes, or background requests work.', $used_fallback ? 'GET was used because HEAD returned a method-not-supported response.' : 'The check uses a bounded request and does not inspect the full response body.')) ,
                 'recommendation' => 'Review the HTTP response and redirect configuration if this result is not expected.',
             );
         }
@@ -96,7 +109,7 @@ class HttpSslDiagnostic implements DiagnosticInterface
                 'value'          => 'Not applicable',
                 'status'         => 'info',
                 'description'    => 'The configured home URL does not use HTTPS, so a TLS certificate cannot be validated for this URL.',
-                'evidence'       => $url,
+                'evidence'       => $this->create_evidence('The configured home URL uses HTTP rather than HTTPS.', 'get_home_url()', 'URL scheme inspection', $scheme, array('No TLS certificate validation is applicable to an HTTP URL.')),
                 'recommendation' => 'Configure HTTPS if this site is intended to be publicly accessible.',
             );
 
@@ -114,7 +127,7 @@ class HttpSslDiagnostic implements DiagnosticInterface
                 'description'    => $ssl_error
                     ? 'The HTTPS request failed during TLS/SSL validation.'
                     : 'The HTTPS request failed, so certificate validity could not be confirmed.',
-                'evidence'       => 'TLS/SSL validation could not be completed; inspect server logs for transport details.',
+                'evidence'       => $this->create_evidence('The HTTPS request failed before certificate validation could be confirmed.', 'WordPress HTTP API', $method, null, array('Raw transport error details are intentionally omitted.')),
                 'recommendation' => $ssl_error
                     ? 'Check certificate validity, hostname coverage, certificate chain, and server TLS configuration.'
                     : 'Resolve the connection issue and re-run the diagnostic before drawing conclusions about the certificate.',
@@ -130,7 +143,7 @@ class HttpSslDiagnostic implements DiagnosticInterface
                 'value'          => 'Not confirmed',
                 'status'         => 'info',
                 'description'    => 'The HTTPS request did not return a valid HTTP response, so TLS validation cannot be confirmed from this result.',
-                'evidence'       => $url . ' | ' . $method . ' | HTTP ' . $status_code,
+                'evidence'       => $this->create_evidence('The HTTPS request did not produce a completed HTTP response.', 'WordPress HTTP API', $method, $status_code, array('A missing or informational HTTP status does not confirm successful TLS validation.')),
                 'recommendation' => 'Resolve the incomplete HTTP response and re-run the diagnostic.',
             );
 
@@ -143,7 +156,7 @@ class HttpSslDiagnostic implements DiagnosticInterface
             'value'          => 'TLS verification passed',
             'status'         => 'pass',
             'description'    => 'WordPress completed an HTTPS request with certificate verification enabled.',
-            'evidence'       => 'WordPress HTTP API request used sslverify=true via ' . $method . '. This confirms validation for this request, not the certificate expiry date.',
+            'evidence'       => $this->create_evidence('WordPress completed an HTTPS request with certificate verification enabled.', 'WordPress HTTP API', $method . ' with sslverify=true', true, array('This confirms verification for this request only; it does not report the certificate expiry date or validate every hostname and route used by the site.')),
             'recommendation' => 'No action required.',
         );
 

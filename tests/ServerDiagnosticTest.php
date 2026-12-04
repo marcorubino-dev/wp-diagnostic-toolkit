@@ -9,7 +9,7 @@
 require_once __DIR__ . '/../includes/Core/DiagnosticInterface.php';
 require_once __DIR__ . '/../includes/Diagnostics/ServerDiagnostic.php';
 
-use WPDT\\Diagnostics\\ServerDiagnostic;
+use WPDT\Diagnostics\ServerDiagnostic;
 
 $passed = 0;
 $failed = 0;
@@ -31,7 +31,7 @@ function wpdt_server_check($condition, $message)
 $diagnostic = new ServerDiagnostic();
 
 wpdt_server_check(
-    $diagnostic instanceof \\WPDT\\Core\\DiagnosticInterface,
+    $diagnostic instanceof \WPDT\Core\DiagnosticInterface,
     'server diagnostic implements the diagnostic interface'
 );
 wpdt_server_check(

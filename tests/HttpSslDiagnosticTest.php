@@ -136,6 +136,7 @@ function wpdt_http_assert_structured_evidence($results)
 $diagnostic = new \WPDT\Diagnostics\HttpSslDiagnostic();
 
 $results = $diagnostic->run();
+wpdt_http_assert_structured_evidence($results);
 wpdt_http_assert_stable_ids($results);
 wpdt_http_assert_structured_evidence($results);
 wpdt_http_check('pass' === wpdt_http_result($results, 'Home URL HTTP response')['status'], 'classifies a successful HTTPS response as pass');
@@ -147,31 +148,37 @@ wpdt_http_check(8 === $GLOBALS['wpdt_http_last_args']['timeout'], 'uses the conf
 
 $GLOBALS['wpdt_http_head_response'] = array('response' => array('code' => 301), 'headers' => array('location' => 'https://www.example.test/'));
 $results = $diagnostic->run();
+wpdt_http_assert_structured_evidence($results);
 $http_result = wpdt_http_result($results, 'Home URL HTTP response');
 wpdt_http_check('warning' === $http_result['status'], 'classifies an HTTP redirect as warning');
 wpdt_http_check(false === strpos(wp_json_encode($http_result['evidence']), 'www.example.test'), 'does not expose the raw redirect location in evidence');
 
 $GLOBALS['wpdt_http_head_response'] = array('response' => array('code' => 404), 'headers' => array());
 $results = $diagnostic->run();
+wpdt_http_assert_structured_evidence($results);
 wpdt_http_check('warning' === wpdt_http_result($results, 'Home URL HTTP response')['status'], 'classifies an HTTP 404 response as warning');
 
 $GLOBALS['wpdt_http_head_response'] = array('response' => array('code' => 503), 'headers' => array());
 $results = $diagnostic->run();
+wpdt_http_assert_structured_evidence($results);
 wpdt_http_check('critical' === wpdt_http_result($results, 'Home URL HTTP response')['status'], 'classifies an HTTP 5xx response as critical');
 
 $GLOBALS['wpdt_http_head_response'] = array('response' => array('code' => 0), 'headers' => array());
 $results = $diagnostic->run();
+wpdt_http_assert_structured_evidence($results);
 wpdt_http_check('warning' === wpdt_http_result($results, 'Home URL HTTP response')['status'], 'does not treat a missing HTTP status as a successful response');
 wpdt_http_check('info' === wpdt_http_result($results, 'SSL certificate validation')['status'], 'does not claim TLS validation without a valid HTTP response');
 
 $GLOBALS['wpdt_http_head_response'] = array('response' => array('code' => 103), 'headers' => array());
 $results = $diagnostic->run();
+wpdt_http_assert_structured_evidence($results);
 wpdt_http_check('warning' === wpdt_http_result($results, 'Home URL HTTP response')['status'], 'does not treat an informational HTTP status as a completed response');
 
 $GLOBALS['wpdt_http_head_response'] = array('response' => array('code' => 405), 'headers' => array());
 $GLOBALS['wpdt_http_get_response'] = array('response' => array('code' => 200), 'headers' => array());
 $before_get = $GLOBALS['wpdt_http_get_calls'];
 $results = $diagnostic->run();
+wpdt_http_assert_structured_evidence($results);
 $http_result = wpdt_http_result($results, 'Home URL HTTP response');
 wpdt_http_check(1 === $GLOBALS['wpdt_http_get_calls'] - $before_get, 'falls back to GET when HEAD returns 405');
 wpdt_http_check('pass' === $http_result['status'], 'classifies a successful GET fallback as pass');
@@ -180,6 +187,7 @@ wpdt_http_check(true === $GLOBALS['wpdt_http_last_args']['reject_unsafe_urls'], 
 
 $GLOBALS['wpdt_http_head_response'] = new WP_Error('http_request_failed', 'Connection timed out: token=private-value');
 $results = $diagnostic->run();
+wpdt_http_assert_structured_evidence($results);
 $http_error_result = wpdt_http_result($results, 'Home URL HTTP response');
 $ssl_error_result = wpdt_http_result($results, 'SSL certificate validation');
 wpdt_http_check('warning' === $http_error_result['status'], 'classifies a generic transport error as warning');
@@ -189,11 +197,13 @@ wpdt_http_check('info' === wpdt_http_result($results, 'SSL certificate validatio
 
 $GLOBALS['wpdt_http_head_response'] = new WP_Error('http_request_failed', 'SSL certificate verify failed');
 $results = $diagnostic->run();
+wpdt_http_assert_structured_evidence($results);
 wpdt_http_check('critical' === wpdt_http_result($results, 'SSL certificate validation')['status'], 'classifies a TLS verification error as critical');
 
 $GLOBALS['wpdt_http_home_url'] = 'http://example.test';
 $GLOBALS['wpdt_http_head_response'] = array('response' => array('code' => 200), 'headers' => array());
 $results = $diagnostic->run();
+wpdt_http_assert_structured_evidence($results);
 $ssl_result = wpdt_http_result($results, 'SSL certificate validation');
 wpdt_http_check('info' === $ssl_result['status'], 'marks SSL validation not applicable for an HTTP URL');
 wpdt_http_check('Not applicable' === $ssl_result['value'], 'does not claim TLS validation for an HTTP URL');

@@ -4,9 +4,9 @@
  * PHP and server configuration diagnostics.
  */
 
-namespace WPDT\Diagnostics;
+namespace WPDT\\Diagnostics;
 
-use WPDT\Core\DiagnosticInterface;
+use WPDT\\Core\\DiagnosticInterface;
 
 class ServerDiagnostic implements DiagnosticInterface
 {
@@ -31,40 +31,96 @@ class ServerDiagnostic implements DiagnosticInterface
     }
 
     /**
+     * Build a versioned evidence record for a server configuration check.
+     *
+     * @param string $summary        Human-readable evidence summary.
+     * @param string $source         Configuration source identifier.
+     * @param string $method         Inspection method.
+     * @param mixed  $observed_value Scalar value actually observed.
+     * @param array  $limitations    Limits of the observation.
+     *
+     * @return array
+     */
+    private function create_evidence($summary, $source, $method, $observed_value, $limitations = array())
+    {
+        return array(
+            'schema'         => 'wpdt.evidence.v1',
+            'summary'        => $summary,
+            'source'         => $source,
+            'method'         => $method,
+            'observed_value' => is_scalar($observed_value) ? $observed_value : null,
+            'limitations'    => $limitations,
+        );
+    }
+
+    /**
      * Run server configuration checks.
      *
      * @return array
      */
     public function run()
     {
+        $memory_limit = ini_get('memory_limit');
+        $upload_max_filesize = ini_get('upload_max_filesize');
+        $post_max_size = ini_get('post_max_size');
+        $max_execution_time = ini_get('max_execution_time');
+
         $results = array(
             array(
-                'name'        => 'PHP memory limit',
-                'id' => 'server.php_memory_limit',
-                'value'       => ini_get('memory_limit'),
-                'status'      => 'info',
-                'description' => 'PHP memory limit configured for the current process.',
+                'name'           => 'PHP memory limit',
+                'id'             => 'server.php_memory_limit',
+                'value'          => $memory_limit,
+                'status'         => 'info',
+                'description'    => 'PHP memory limit configured for the current process.',
+                'evidence'       => $this->create_evidence(
+                    'The PHP memory_limit directive was read from the current runtime configuration.',
+                    "ini_get('memory_limit')",
+                    'PHP configuration directive lookup',
+                    $memory_limit,
+                    array('The configured directive does not measure memory currently available to the process or guarantee that the host permits the full amount.')
+                ),
             ),
             array(
-                'name'        => 'Upload max filesize',
-                'id' => 'server.upload_max_filesize',
-                'value'       => ini_get('upload_max_filesize'),
-                'status'      => 'info',
-                'description' => 'Maximum size allowed for an uploaded file.',
+                'name'           => 'Upload max filesize',
+                'id'             => 'server.upload_max_filesize',
+                'value'          => $upload_max_filesize,
+                'status'         => 'info',
+                'description'    => 'Maximum size allowed for an uploaded file.',
+                'evidence'       => $this->create_evidence(
+                    'The PHP upload_max_filesize directive was read from the current runtime configuration.',
+                    "ini_get('upload_max_filesize')",
+                    'PHP configuration directive lookup',
+                    $upload_max_filesize,
+                    array('This is the PHP upload limit; request handling may also be constrained by post_max_size, web server limits, and application rules.')
+                ),
             ),
             array(
-                'name'        => 'POST max size',
-                'id' => 'server.post_max_size',
-                'value'       => ini_get('post_max_size'),
-                'status'      => 'info',
-                'description' => 'Maximum size allowed for POST request data.',
+                'name'           => 'POST max size',
+                'id'             => 'server.post_max_size',
+                'value'          => $post_max_size,
+                'status'         => 'info',
+                'description'    => 'Maximum size allowed for POST request data.',
+                'evidence'       => $this->create_evidence(
+                    'The PHP post_max_size directive was read from the current runtime configuration.',
+                    "ini_get('post_max_size')",
+                    'PHP configuration directive lookup',
+                    $post_max_size,
+                    array('The configured directive does not include limits imposed by the web server, proxy, or application.')
+                ),
             ),
             array(
-                'name'        => 'Maximum execution time',
-                'id' => 'server.max_execution_time',
-                'value'       => ini_get('max_execution_time') . ' seconds',
-                'status'      => 'info',
-                'description' => 'Maximum execution time configured for PHP scripts.',
+                'name'           => 'Maximum execution time',
+                'id'             => 'server.max_execution_time',
+                'value'          => $max_execution_time . ' seconds',
+                'status'         => 'info',
+                'description'    => 'Maximum execution time configured for PHP scripts.',
+                'evidence'       => $this->create_evidence(
+                    'The PHP max_execution_time directive was read from the current runtime configuration.',
+                    "ini_get('max_execution_time')",
+                    'PHP configuration directive lookup',
+                    $max_execution_time,
+                    array('This reports the PHP directive and does not account for independent web server, proxy, or hosting request timeouts.')
+                ),
             ),
         );
 
@@ -135,6 +191,8 @@ class ServerDiagnostic implements DiagnosticInterface
             $summary_status = $all_loaded
                 ? 'pass'
                 : ($is_required ? 'critical' : 'info');
+            $extension_summary = 'Loaded: ' . (empty($loaded) ? 'none' : implode(', ', $loaded))
+                . ' | Missing: ' . (empty($missing) ? 'none' : implode(', ', $missing));
 
             $results[] = array(
                 'name'           => $group['label'] . ' PHP extensions',
@@ -151,8 +209,13 @@ class ServerDiagnostic implements DiagnosticInterface
                     : ($is_required
                         ? 'Ask the hosting provider to enable the missing extensions: ' . implode(', ', $missing) . '.'
                         : 'Review whether the missing extensions are needed by your site, plugins, or integrations: ' . implode(', ', $missing) . '.'),
-                'evidence'       => 'Loaded: ' . (empty($loaded) ? 'none' : implode(', ', $loaded))
-                    . ' | Missing: ' . (empty($missing) ? 'none' : implode(', ', $missing)),
+                'evidence'       => $this->create_evidence(
+                    'The availability of each extension in this configured group was checked.',
+                    'extension_loaded()',
+                    'PHP extension availability checks',
+                    $extension_summary,
+                    array('The configured groups are a practical subset and do not represent every extension a particular site or plugin may require.')
+                ),
             );
 
             foreach ($extensions as $extension) {
@@ -176,7 +239,13 @@ class ServerDiagnostic implements DiagnosticInterface
                         : ($extension_required
                             ? 'Ask the hosting provider to enable the ' . $extension . ' PHP extension.'
                             : 'Check whether your active plugins or integrations require the ' . $extension . ' PHP extension.'),
-                    'evidence'       => "extension_loaded('" . $extension . "')",
+                    'evidence'       => $this->create_evidence(
+                        'The PHP runtime was checked for the availability of the ' . $extension . ' extension.',
+                        "extension_loaded('" . $extension . "')",
+                        'PHP extension availability check',
+                        $is_loaded,
+                        array('Availability does not establish whether a specific plugin or feature is configured correctly or functioning as expected.')
+                    ),
                 );
             }
         }

@@ -126,10 +126,41 @@ function wpdt_environment_result($results, $name)
     return null;
 }
 
+function wpdt_environment_assert_structured_evidence($results)
+{
+    foreach ($results as $index => $result) {
+        $evidence = isset($result['evidence']) ? $result['evidence'] : null;
+        $valid = is_array($evidence)
+            && isset($evidence['schema'], $evidence['summary'], $evidence['source'], $evidence['method'], $evidence['limitations'])
+            && 'wpdt.evidence.v1' === $evidence['schema']
+            && is_string($evidence['summary'])
+            && '' !== $evidence['summary']
+            && is_string($evidence['source'])
+            && '' !== $evidence['source']
+            && is_string($evidence['method'])
+            && '' !== $evidence['method']
+            && array_key_exists('observed_value', $evidence)
+            && (is_scalar($evidence['observed_value']) || null === $evidence['observed_value'])
+            && is_array($evidence['limitations']);
+
+        if ($valid) {
+            foreach ($evidence['limitations'] as $limitation) {
+                $valid = $valid && is_string($limitation) && '' !== $limitation;
+            }
+        }
+
+        wpdt_environment_check(
+            $valid,
+            'result ' . $index . ' exposes valid structured evidence'
+        );
+    }
+}
+
 $diagnostic = new \WPDT\Diagnostics\EnvironmentDiagnostic();
 
 $GLOBALS['wpdt_environment_response'] = array('response' => array('code' => 200));
 $results = $diagnostic->run();
+wpdt_environment_assert_structured_evidence($results);
 wpdt_environment_assert_stable_ids($results);
 
 wpdt_environment_check('6.8.2' === wpdt_environment_result($results, 'WordPress version')['value'], 'reports the WordPress version');
@@ -160,6 +191,7 @@ wpdt_environment_check(1024 === $GLOBALS['wpdt_environment_last_request']['args'
 
 $GLOBALS['wpdt_environment_response'] = array('response' => array('code' => 302));
 $results = $diagnostic->run();
+wpdt_environment_assert_structured_evidence($results);
 $loopback = wpdt_environment_result($results, 'Loopback request');
 wpdt_environment_check('warning' === $loopback['status'], 'classifies a loopback redirect as warning');
 wpdt_environment_check(
@@ -170,22 +202,27 @@ wpdt_environment_check(
 
 $GLOBALS['wpdt_environment_response'] = array('response' => array('code' => 404));
 $results = $diagnostic->run();
+wpdt_environment_assert_structured_evidence($results);
 wpdt_environment_check('warning' === wpdt_environment_result($results, 'Loopback request')['status'], 'classifies a loopback 4xx response as warning');
 
 $GLOBALS['wpdt_environment_response'] = array('response' => array('code' => 503));
 $results = $diagnostic->run();
+wpdt_environment_assert_structured_evidence($results);
 wpdt_environment_check('critical' === wpdt_environment_result($results, 'Loopback request')['status'], 'classifies a loopback 5xx response as critical');
 
 $GLOBALS['wpdt_environment_response'] = array('response' => array('code' => 0));
 $results = $diagnostic->run();
+wpdt_environment_assert_structured_evidence($results);
 wpdt_environment_check('warning' === wpdt_environment_result($results, 'Loopback request')['status'], 'does not treat a missing HTTP status as a successful loopback');
 
 $GLOBALS['wpdt_environment_response'] = array('response' => array('code' => 103));
 $results = $diagnostic->run();
+wpdt_environment_assert_structured_evidence($results);
 wpdt_environment_check('warning' === wpdt_environment_result($results, 'Loopback request')['status'], 'does not treat an informational HTTP status as a completed loopback response');
 
 $GLOBALS['wpdt_environment_response'] = new WP_Error('http_request_failed', 'Connection timed out');
 $results = $diagnostic->run();
+wpdt_environment_assert_structured_evidence($results);
 $loopback = wpdt_environment_result($results, 'Loopback request');
 wpdt_environment_check('warning' === $loopback['status'], 'classifies a failed loopback request as warning');
 wpdt_environment_check(
@@ -200,6 +237,7 @@ $GLOBALS['wpdt_environment_home_url'] = 'http://example.test';
 $GLOBALS['wpdt_environment_site_url'] = 'http://example.test/wp';
 $GLOBALS['wpdt_environment_response'] = array('response' => array('code' => 200));
 $results = $diagnostic->run();
+wpdt_environment_assert_structured_evidence($results);
 wpdt_environment_check('warning' === wpdt_environment_result($results, 'Home URL HTTPS')['status'], 'warns when the home URL does not use HTTPS');
 wpdt_environment_check('warning' === wpdt_environment_result($results, 'Site URL HTTPS')['status'], 'warns when the site URL does not use HTTPS');
 

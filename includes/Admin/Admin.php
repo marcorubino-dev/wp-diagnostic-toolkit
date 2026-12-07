@@ -4,11 +4,11 @@
  * WordPress admin interface for WP Diagnostic Toolkit.
  */
 
-namespace WPDT\Admin;
+namespace WPDT\\Admin;
 
-use WPDT\Core\DiagnosticManager;
-use WPDT\Debug\DebugConfigurationInspector;
-use WPDT\Debug\DebugLogTargetInspector;
+use WPDT\\Core\\DiagnosticManager;
+use WPDT\\Debug\\DebugConfigurationInspector;
+use WPDT\\Debug\\DebugLogTargetInspector;
 
 class Admin
 {
@@ -102,6 +102,15 @@ class Admin
 
         add_submenu_page(
             'wp-diagnostic-toolkit',
+            'Updates & Compatibility',
+            'Updates & Compatibility',
+            'manage_options',
+            'wpdt-updates-compatibility',
+            array($this, 'render_updates_compatibility')
+        );
+
+        add_submenu_page(
+            'wp-diagnostic-toolkit',
             'Disk Space',
             'Disk Space',
             'manage_options',
@@ -189,71 +198,41 @@ class Admin
         );
     }
 
-    /**
-     * Render environment diagnostics.
-     *
-     * @return void
-     */
     public function render_environment()
     {
         $this->render_diagnostic_module('environment');
     }
 
-    /**
-     * Render plugin diagnostics.
-     *
-     * @return void
-     */
     public function render_plugins()
     {
         $this->render_diagnostic_module('plugins');
     }
 
-    /**
-     * Render server diagnostics.
-     *
-     * @return void
-     */
     public function render_server()
     {
         $this->render_diagnostic_module('server');
     }
 
-    /**
-     * Render HTTP and SSL diagnostics.
-     *
-     * @return void
-     */
     public function render_http_ssl()
     {
         $this->render_diagnostic_module('http_ssl');
     }
 
-    /**
-     * Render theme diagnostics.
-     *
-     * @return void
-     */
     public function render_themes()
     {
         $this->render_diagnostic_module('themes');
     }
 
-    /**
-     * Render disk space diagnostics.
-     *
-     * @return void
-     */
+    public function render_updates_compatibility()
+    {
+        $this->render_diagnostic_module('updates_compatibility');
+    }
+
     public function render_disk_space()
     {
         $this->render_diagnostic_module('disk_space');
     }
 
-    /**
-     * Render multilingual and WooCommerce diagnostics.
-     *
-     * @return void
-     */
     public function render_multilingual_woocommerce()
     {
         $this->render_diagnostic_module('multilingual_woocommerce');
@@ -287,11 +266,6 @@ class Admin
         );
     }
 
-    /**
-     * Render settings.
-     *
-     * @return void
-     */
     public function render_settings()
     {
         if (! current_user_can('manage_options')) {
@@ -327,6 +301,7 @@ class Admin
             'server' => 'PHP resource limits and required or recommended PHP extension availability.',
             'http_ssl' => 'Home URL HTTP response and HTTPS certificate validation diagnostics.',
             'themes' => 'Installed themes, active theme details, parent-theme integrity, and update availability.',
+            'updates_compatibility' => 'WordPress core, plugin and theme update signals, automatic-update settings, and declared minimum PHP and WordPress requirements.',
             'disk_space' => 'Available and total filesystem capacity for the WordPress installation path.',
             'multilingual_woocommerce' => 'Detection of WooCommerce and multilingual integrations, with explicit limits around cart sessions and product translation mapping.',
         );

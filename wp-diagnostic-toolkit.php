@@ -38,41 +38,41 @@ spl_autoload_register(
     }
 );
 
-$diagnostic_manager = new WPDT\\Core\\DiagnosticManager();
+$diagnostic_manager = new WPDT\Core\DiagnosticManager();
 
 $diagnostic_manager->register(
-    new WPDT\\Diagnostics\\EnvironmentDiagnostic()
+    new WPDT\Diagnostics\EnvironmentDiagnostic()
 );
 
 $diagnostic_manager->register(
-    new WPDT\\Diagnostics\\HttpSslDiagnostic()
+    new WPDT\Diagnostics\HttpSslDiagnostic()
 );
 
 $diagnostic_manager->register(
-    new WPDT\\Diagnostics\\PluginDiagnostic()
+    new WPDT\Diagnostics\PluginDiagnostic()
 );
 
 $diagnostic_manager->register(
-    new WPDT\\Diagnostics\\ThemeDiagnostic()
+    new WPDT\Diagnostics\ThemeDiagnostic()
 );
 
 $diagnostic_manager->register(
-    new WPDT\\Diagnostics\\ServerDiagnostic()
+    new WPDT\Diagnostics\ServerDiagnostic()
 );
 
 $diagnostic_manager->register(
-    new WPDT\\Diagnostics\\DiskSpaceDiagnostic()
+    new WPDT\Diagnostics\DiskSpaceDiagnostic()
 );
 
 $diagnostic_manager->register(
-    new WPDT\\Diagnostics\\MultilingualWooCommerceDiagnostic()
+    new WPDT\Diagnostics\MultilingualWooCommerceDiagnostic()
 );
 
 $diagnostic_manager->register(
-    new WPDT\\Diagnostics\\UpdatesCompatibilityDiagnostic()
+    new WPDT\Diagnostics\UpdatesCompatibilityDiagnostic()
 );
 
-$admin = new WPDT\\Admin\\Admin($diagnostic_manager);
+$admin = new WPDT\Admin\Admin($diagnostic_manager);
 
 add_action(
     'admin_menu',

@@ -22,7 +22,7 @@ Its purpose is to make technical information easier to access, surface potential
 ## At a glance
 
 - **Platform:** WordPress
-- **Plugin version:** 0.3.0 (current development version, as declared in the plugin header)
+- **Plugin version:** 0.3.1 (current development version, as declared in the plugin header)
 - **Minimum PHP version:** 7.4, according to the current plugin header
 - **Approach:** Modular, read-only diagnostics
 - **License:** GPL-2.0-or-later
@@ -50,8 +50,8 @@ Its purpose is to make technical information easier to access, surface potential
 | --- | --- |
 | **Environment** | WordPress and PHP versions, database information, debugging configuration, memory limits, and loopback requests. |
 | **HTTP and SSL** | HTTP response behavior, HTTPS availability, and basic SSL-related signals. |
-| **Plugins** | Installed plugins, activation status, and available updates. |
-| **Theme** | Active theme information and available theme metadata. |
+| **Plugins** | Installed plugins, activation status, and available updates for active plugins. |
+| **Theme** | Active theme information and available theme metadata. |\n| **Updates & Compatibility** | Cached WordPress core, installed plugin and theme update signals; automatic-update settings; declared minimum PHP and WordPress requirements. |
 | **Server** | PHP configuration, resource limits, and extension availability. |
 | **Filesystem** | Available and total disk space reported for the filesystem containing the WordPress installation. |
 | **WooCommerce and multilingual** | WooCommerce availability, detection of selected multilingual plugins, and guidance for investigating language-switch/cart symptoms. |
@@ -118,7 +118,7 @@ Workflow artifacts are retained for 14 days. They are build outputs for evaluati
 
 The repository includes lightweight PHP CLI tests. They do not require PHPUnit or a WordPress bootstrap; tests that exercise WordPress-dependent diagnostics provide controlled stubs for the WordPress HTTP and environment APIs.
 
-The regression suite covers result normalization and validation, legacy adaptation, malformed-result isolation, duplicate-ID integrity errors, module execution, dashboard and admin rendering, environment and server checks, HTTP/SSL behavior, filesystem metadata, theme detection, and Debug Center path-safety boundaries.
+The regression suite covers result normalization and validation, legacy adaptation, malformed-result isolation, duplicate-ID integrity errors, module execution, dashboard and admin rendering, environment and server checks, HTTP/SSL behavior, filesystem metadata, theme detection, update and compatibility diagnostics, and Debug Center path-safety boundaries.
 
 Run the test scripts from the repository root:
 
@@ -239,9 +239,9 @@ The current module does not modify products, prices, translations, sessions, or 
 
 ## Current status
 
-**Version:** 0.3.0 (development)
+**Version:** 0.3.1 (development)
 
-The toolkit currently includes environment, HTTP/SSL, plugin, theme, server, filesystem, and initial WooCommerce/multilingual diagnostics, plus a read-only Debug Center. Diagnostic coverage, compatibility handling, result classification, and administration workflows may change as the project evolves.
+The toolkit currently includes environment, HTTP/SSL, plugin, theme, server, filesystem, updates and declared compatibility, and initial WooCommerce/multilingual diagnostics, plus a read-only Debug Center. Diagnostic coverage, compatibility handling, result classification, and administration workflows may change as the project evolves.
 
 The current release includes the diagnostic modules and read-only Debug Center listed above. The public integration API and the separate operations/action engine remain architecture proposals; they are not shipped capabilities of this release. The toolkit provides a foundation for technical investigation, not a comprehensive audit or monitoring solution.
 

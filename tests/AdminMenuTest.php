@@ -118,7 +118,8 @@ $admin = new WPDT\Admin\Admin($manager);
 $admin->register_menu();
 
 $expected = array(
-    'wpdt-http-ssl' => 'render_http_ssl',\n    'wpdt-updates-compatibility' => 'render_updates_compatibility',
+    'wpdt-http-ssl' => 'render_http_ssl',
+    'wpdt-updates-compatibility' => 'render_updates_compatibility',\n    'wpdt-updates-compatibility' => 'render_updates_compatibility',
     'wpdt-themes' => 'render_themes',
     'wpdt-disk-space' => 'render_disk_space',
     'wpdt-multilingual-woocommerce' => 'render_multilingual_woocommerce',
@@ -164,7 +165,8 @@ $expected_renderers = array(
     'render_plugins' => array('plugins', 'Plugins'),
     'render_server' => array('server', 'Server'),
     'render_http_ssl' => array('http_ssl', 'HTTP &amp; SSL'),
-    'render_themes' => array('themes', 'Themes'),\n    'render_updates_compatibility' => array('updates_compatibility', 'Updates &amp; Compatibility'),
+    'render_themes' => array('themes', 'Themes'),
+    'render_updates_compatibility' => array('updates_compatibility', 'Updates &amp; Compatibility'),\n    'render_updates_compatibility' => array('updates_compatibility', 'Updates &amp; Compatibility'),
     'render_disk_space' => array('disk_space', 'Disk Space'),
     'render_multilingual_woocommerce' => array('multilingual_woocommerce', 'Multilingual &amp; WooCommerce'),
 );

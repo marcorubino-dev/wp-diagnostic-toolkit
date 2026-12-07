@@ -89,7 +89,7 @@ function wpdt_update_result(array $results, $id)
     return null;
 }
 
-$diagnostic = new \\WPDT\\Diagnostics\\UpdatesCompatibilityDiagnostic();
+$diagnostic = new \WPDT\Diagnostics\UpdatesCompatibilityDiagnostic();
 $results = $diagnostic->run();
 
 $expected_ids = array(

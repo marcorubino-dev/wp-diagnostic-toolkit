@@ -4,11 +4,11 @@
  * WordPress admin interface for WP Diagnostic Toolkit.
  */
 
-namespace WPDT\\Admin;
+namespace WPDT\Admin;
 
-use WPDT\\Core\\DiagnosticManager;
-use WPDT\\Debug\\DebugConfigurationInspector;
-use WPDT\\Debug\\DebugLogTargetInspector;
+use WPDT\Core\DiagnosticManager;
+use WPDT\Debug\DebugConfigurationInspector;
+use WPDT\Debug\DebugLogTargetInspector;
 
 class Admin
 {

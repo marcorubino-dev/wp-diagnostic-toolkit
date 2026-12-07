@@ -7,9 +7,9 @@
  * requirements. It does not install updates or prove runtime compatibility.
  */
 
-namespace WPDT\\Diagnostics;
+namespace WPDT\Diagnostics;
 
-use WPDT\\Core\\DiagnosticInterface;
+use WPDT\Core\DiagnosticInterface;
 
 class UpdatesCompatibilityDiagnostic implements DiagnosticInterface
 {

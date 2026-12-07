@@ -51,7 +51,8 @@ Its purpose is to make technical information easier to access, surface potential
 | **Environment** | WordPress and PHP versions, database information, debugging configuration, memory limits, and loopback requests. |
 | **HTTP and SSL** | HTTP response behavior, HTTPS availability, and basic SSL-related signals. |
 | **Plugins** | Installed plugins, activation status, and available updates for active plugins. |
-| **Theme** | Active theme information and available theme metadata. |\n| **Updates & Compatibility** | Cached WordPress core, installed plugin and theme update signals; automatic-update settings; declared minimum PHP and WordPress requirements. |
+| **Theme** | Active theme information and available theme metadata. |
+| **Updates & Compatibility** | Cached WordPress core, installed plugin and theme update signals; automatic-update settings; declared minimum PHP and WordPress requirements. |
 | **Server** | PHP configuration, resource limits, and extension availability. |
 | **Filesystem** | Available and total disk space reported for the filesystem containing the WordPress installation. |
 | **WooCommerce and multilingual** | WooCommerce availability, detection of selected multilingual plugins, and guidance for investigating language-switch/cart symptoms. |

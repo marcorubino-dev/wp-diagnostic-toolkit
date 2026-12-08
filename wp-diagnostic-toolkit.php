@@ -72,6 +72,10 @@ $diagnostic_manager->register(
     new WPDT\Diagnostics\UpdatesCompatibilityDiagnostic()
 );
 
+$diagnostic_manager->register(
+    new WPDT\Diagnostics\PluginConflictDiagnostic()
+);
+
 $admin = new WPDT\Admin\Admin($diagnostic_manager);
 
 add_action(

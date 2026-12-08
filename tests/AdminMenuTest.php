@@ -99,6 +99,7 @@ class WPDT_Admin_Test_Diagnostic_Manager extends WPDT\Core\DiagnosticManager
             'http_ssl' => 'HTTP & SSL',
             'themes' => 'Themes',
             'updates_compatibility' => 'Updates & Compatibility',
+            'plugin_conflicts' => 'Plugin Conflict Intelligence',
             'disk_space' => 'Disk Space',
             'multilingual_woocommerce' => 'Multilingual & WooCommerce',
         );
@@ -120,6 +121,7 @@ $admin->register_menu();
 $expected = array(
     'wpdt-http-ssl' => 'render_http_ssl',
     'wpdt-updates-compatibility' => 'render_updates_compatibility',
+    'wpdt-plugin-conflicts' => 'render_plugin_conflicts',
     'wpdt-themes' => 'render_themes',
     'wpdt-disk-space' => 'render_disk_space',
     'wpdt-multilingual-woocommerce' => 'render_multilingual_woocommerce',
@@ -167,6 +169,7 @@ $expected_renderers = array(
     'render_http_ssl' => array('http_ssl', 'HTTP &amp; SSL'),
     'render_themes' => array('themes', 'Themes'),
     'render_updates_compatibility' => array('updates_compatibility', 'Updates &amp; Compatibility'),
+    'render_plugin_conflicts' => array('plugin_conflicts', 'Plugin Conflict Intelligence'),
     'render_disk_space' => array('disk_space', 'Disk Space'),
     'render_multilingual_woocommerce' => array('multilingual_woocommerce', 'Multilingual &amp; WooCommerce'),
 );

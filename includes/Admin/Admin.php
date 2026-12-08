@@ -111,6 +111,15 @@ class Admin
 
         add_submenu_page(
             'wp-diagnostic-toolkit',
+            'Plugin Conflict Intelligence',
+            'Plugin Conflict Intelligence',
+            'manage_options',
+            'wpdt-plugin-conflicts',
+            array($this, 'render_plugin_conflicts')
+        );
+
+        add_submenu_page(
+            'wp-diagnostic-toolkit',
             'Disk Space',
             'Disk Space',
             'manage_options',
@@ -228,6 +237,11 @@ class Admin
         $this->render_diagnostic_module('updates_compatibility');
     }
 
+    public function render_plugin_conflicts()
+    {
+        $this->render_diagnostic_module('plugin_conflicts');
+    }
+
     public function render_disk_space()
     {
         $this->render_diagnostic_module('disk_space');
@@ -302,6 +316,7 @@ class Admin
             'http_ssl' => 'Home URL HTTP response and HTTPS certificate validation diagnostics.',
             'themes' => 'Installed themes, active theme details, parent-theme integrity, and update availability.',
             'updates_compatibility' => 'WordPress core, plugin and theme update signals, automatic-update settings, and declared minimum PHP and WordPress requirements.',
+            'plugin_conflicts' => 'Declared plugin dependencies, unresolved dependency signals, and the limits of generic runtime conflict detection.',
             'disk_space' => 'Available and total filesystem capacity for the WordPress installation path.',
             'multilingual_woocommerce' => 'Detection of WooCommerce and multilingual integrations, with explicit limits around cart sessions and product translation mapping.',
         );

@@ -34,6 +34,29 @@ class MultilingualWooCommerceDiagnostic implements DiagnosticInterface
     }
 
     /**
+     * Build a versioned evidence record for an integration check.
+     *
+     * @param string $summary        Human-readable evidence summary.
+     * @param string $source         WordPress API or runtime source.
+     * @param string $method         Inspection method.
+     * @param mixed  $observed_value Scalar value actually observed.
+     * @param array  $limitations    Limits of the observation.
+     *
+     * @return array
+     */
+    private function create_evidence($summary, $source, $method, $observed_value, $limitations = array())
+    {
+        return array(
+            'schema'         => 'wpdt.evidence.v1',
+            'summary'        => $summary,
+            'source'         => $source,
+            'method'         => $method,
+            'observed_value' => is_scalar($observed_value) ? $observed_value : null,
+            'limitations'    => $limitations,
+        );
+    }
+
+    /**
      * Run read-only environment checks.
      *
      * @return array
@@ -46,7 +69,8 @@ class MultilingualWooCommerceDiagnostic implements DiagnosticInterface
 
         $woocommerce_file = 'woocommerce/woocommerce.php';
         $woocommerce_runtime = class_exists('WooCommerce') || defined('WC_VERSION');
-        $woocommerce_installed = isset($installed_plugins[$woocommerce_file]);
+        $inventory_available = is_array($installed_plugins);
+        $woocommerce_installed = $inventory_available && isset($installed_plugins[$woocommerce_file]);
         $woocommerce_active = $woocommerce_runtime || in_array($woocommerce_file, $active_plugins, true);
 
         if ($woocommerce_active) {
@@ -61,6 +85,11 @@ class MultilingualWooCommerceDiagnostic implements DiagnosticInterface
             $woocommerce_description = 'WooCommerce is installed but is not active.';
             $woocommerce_value = 'Installed; inactive';
             $woocommerce_recommendation = 'Activate WooCommerce only if this site is intended to run an online store.';
+        } elseif (! $inventory_available) {
+            $woocommerce_status = 'info';
+            $woocommerce_description = 'WooCommerce availability could not be determined because the installed plugin inventory is unavailable.';
+            $woocommerce_value = 'Inventory unavailable';
+            $woocommerce_recommendation = 'Restore access to the WordPress plugin inventory and re-run the diagnostic.';
         } else {
             $woocommerce_status = 'info';
             $woocommerce_description = 'WooCommerce is not installed. WooCommerce-specific checks are not applicable.';
@@ -74,7 +103,13 @@ class MultilingualWooCommerceDiagnostic implements DiagnosticInterface
             'status' => $woocommerce_status,
             'description' => $woocommerce_description,
             'value' => $woocommerce_value,
-            'evidence' => 'Checked the installed plugin inventory, active plugin entries, WooCommerce class, and WC_VERSION constant.',
+            'evidence' => $this->create_evidence(
+                'WooCommerce availability was evaluated using the installed plugin inventory, active plugin entries, and runtime markers.',
+                'get_plugins(), get_option(active_plugins), class_exists(WooCommerce), WC_VERSION',
+                'Compare the WooCommerce plugin file and runtime markers',
+                $woocommerce_active ? $woocommerce_value : ($inventory_available ? $woocommerce_value : 'Inventory unavailable'),
+                array('A plugin inventory is not available in every restricted or non-standard WordPress bootstrap. Runtime markers can confirm activity, but an unavailable inventory cannot establish that WooCommerce is absent.')
+            ),
             'recommendation' => $woocommerce_recommendation,
         );
 
@@ -115,6 +150,11 @@ class MultilingualWooCommerceDiagnostic implements DiagnosticInterface
             $multilingual_description = 'Supported multilingual plugin(s) are installed but inactive.';
             $multilingual_value = implode(', ', $integration_states);
             $multilingual_recommendation = 'Activate the intended multilingual plugin if this site is meant to serve translated content.';
+        } elseif (! $inventory_available) {
+            $multilingual_status = 'info';
+            $multilingual_description = 'Multilingual plugin availability could not be determined because the installed plugin inventory is unavailable.';
+            $multilingual_value = 'Inventory unavailable';
+            $multilingual_recommendation = 'Restore access to the WordPress plugin inventory and re-run the diagnostic.';
         } else {
             $multilingual_status = 'info';
             $multilingual_description = 'No supported multilingual plugin is installed.';
@@ -128,7 +168,13 @@ class MultilingualWooCommerceDiagnostic implements DiagnosticInterface
             'status' => $multilingual_status,
             'description' => $multilingual_description,
             'value' => $multilingual_value,
-            'evidence' => 'Compared known plugin files against the installed and active plugin inventories, then checked WPML and Polylang runtime APIs.',
+            'evidence' => $this->create_evidence(
+                'Supported multilingual integrations were checked against plugin inventory, active plugin entries, and available runtime APIs.',
+                'get_plugins(), get_option(active_plugins), pll_current_language(), ICL_SITEPRESS_VERSION',
+                'Match known plugin files and inspect WPML and Polylang runtime markers',
+                ! empty($active_integrations) ? implode(', ', $active_integrations) : (! $inventory_available ? 'Inventory unavailable' : (! empty($inactive_integrations) ? implode(', ', $inactive_integrations) : 'None detected')),
+                array('Only the supported plugin list and the WPML and Polylang runtime markers are inspected. Detection does not verify language configuration, translated content, or compatibility.')
+            ),
             'recommendation' => $multilingual_recommendation,
         );
 
@@ -138,7 +184,13 @@ class MultilingualWooCommerceDiagnostic implements DiagnosticInterface
             'status' => 'info',
             'description' => 'The admin snapshot does not represent a visitor’s live WooCommerce cart or prove whether the session survives a language switch.',
             'value' => 'Frontend reproduction and before/after capture required',
-            'evidence' => 'This module runs in the WordPress admin request and intentionally does not read or modify customer sessions.',
+            'evidence' => $this->create_evidence(
+                'The diagnostic runs in an administrative request and does not inspect customer cart or session contents.',
+                'Diagnostic execution context',
+                'Read-only scope boundary',
+                'Customer sessions not inspected',
+                array('A separate frontend reproduction is required to determine whether cart state survives a language switch.')
+            ),
             'recommendation' => 'Reproduce the issue in a test session and compare product IDs, quantities, prices, language, URL, and cart contents before and after switching languages.',
         );
 
@@ -148,7 +200,13 @@ class MultilingualWooCommerceDiagnostic implements DiagnosticInterface
             'status' => 'info',
             'description' => 'Translation mappings are not inferred from matching product IDs. Different languages may legitimately use different product IDs.',
             'value' => 'Not inspected in this initial version',
-            'evidence' => 'The installed multilingual integration determines how translation relationships are exposed.',
+            'evidence' => $this->create_evidence(
+                'Product translation relationships are not inspected by this version of the diagnostic.',
+                'Multilingual integration APIs',
+                'No adapter-specific translation mapping query is performed',
+                'Not inspected',
+                array('Product IDs can legitimately differ across languages. A mapping must be read through the detected integration API; matching IDs are not proof of translation equivalence.')
+            ),
             'recommendation' => 'Next iteration: add adapter-specific checks for the detected multilingual plugin and compare the source product with its translated counterpart.',
         );
 
@@ -190,6 +248,8 @@ class MultilingualWooCommerceDiagnostic implements DiagnosticInterface
             return array();
         }
 
-        return get_plugins();
+        $plugins = get_plugins();
+
+        return is_array($plugins) ? $plugins : null;
     }
 }

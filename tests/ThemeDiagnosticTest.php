@@ -112,6 +112,33 @@ function wpdt_theme_result($results, $name)
     return null;
 }
 
+function wpdt_theme_assert_structured_evidence($results)
+{
+    foreach ($results as $index => $result) {
+        $evidence = isset($result['evidence']) ? $result['evidence'] : null;
+        $valid = is_array($evidence)
+            && isset($evidence['schema'], $evidence['summary'], $evidence['source'], $evidence['method'], $evidence['limitations'])
+            && 'wpdt.evidence.v1' === $evidence['schema']
+            && is_string($evidence['summary'])
+            && '' !== $evidence['summary']
+            && is_string($evidence['source'])
+            && '' !== $evidence['source']
+            && is_string($evidence['method'])
+            && '' !== $evidence['method']
+            && array_key_exists('observed_value', $evidence)
+            && (is_scalar($evidence['observed_value']) || null === $evidence['observed_value'])
+            && is_array($evidence['limitations']);
+
+        if ($valid) {
+            foreach ($evidence['limitations'] as $limitation) {
+                $valid = $valid && is_string($limitation) && '' !== $limitation;
+            }
+        }
+
+        wpdt_theme_check($valid, 'result ' . $index . ' exposes valid structured evidence');
+    }
+}
+
 $GLOBALS['wpdt_theme_installed'] = array('parent' => new stdClass(), 'child' => new stdClass());
 $GLOBALS['wpdt_theme_active'] = new WP_Theme(
     'child',
@@ -123,6 +150,7 @@ $GLOBALS['wpdt_theme_updates'] = (object) array('response' => array());
 
 $diagnostic = new \WPDT\Diagnostics\ThemeDiagnostic();
 $results = $diagnostic->run();
+wpdt_theme_assert_structured_evidence($results);
 wpdt_theme_assert_stable_ids($results);
 
 wpdt_theme_check(2 === wpdt_theme_result($results, 'Installed themes')['value'], 'counts installed themes');
@@ -133,6 +161,7 @@ wpdt_theme_check('pass' === wpdt_theme_result($results, 'Active theme updates')[
 
 $GLOBALS['wpdt_theme_parent'] = new WP_Theme('parent', 'parent', array(), false);
 $results = $diagnostic->run();
+wpdt_theme_assert_structured_evidence($results);
 $parent_result = wpdt_theme_result($results, 'Child theme parent');
 wpdt_theme_check('warning' === $parent_result['status'], 'warns when the child theme parent is missing');
 wpdt_theme_check(false !== strpos($parent_result['value'], 'missing'), 'identifies the missing parent stylesheet');
@@ -144,6 +173,7 @@ $GLOBALS['wpdt_theme_active'] = new WP_Theme(
 );
 $GLOBALS['wpdt_theme_updates'] = false;
 $results = $diagnostic->run();
+wpdt_theme_assert_structured_evidence($results);
 wpdt_theme_check('Not declared' === wpdt_theme_result($results, 'Active theme version')['value'], 'handles an undeclared theme version');
 wpdt_theme_check('info' === wpdt_theme_result($results, 'Child theme parent')['status'], 'marks parent checks not applicable for a standalone theme');
 wpdt_theme_check('info' === wpdt_theme_result($results, 'Active theme updates')['status'], 'reports update information as unavailable when the transient is missing');
@@ -152,12 +182,14 @@ $GLOBALS['wpdt_theme_updates'] = (object) array('response' => array(
     'standalone' => (object) array('new_version' => '2.0.0'),
 ));
 $results = $diagnostic->run();
+wpdt_theme_assert_structured_evidence($results);
 $update_result = wpdt_theme_result($results, 'Active theme updates');
 wpdt_theme_check('warning' === $update_result['status'], 'warns when an active theme update is available');
 wpdt_theme_check('2.0.0' === $update_result['value'], 'reports the available theme version');
 
 $GLOBALS['wpdt_theme_updates'] = (object) array('response' => 'invalid');
 $results = $diagnostic->run();
+wpdt_theme_assert_structured_evidence($results);
 wpdt_theme_check('info' === wpdt_theme_result($results, 'Active theme updates')['status'], 'handles malformed theme update response data safely');
 
 echo PHP_EOL . sprintf('%d passed, %d failed.', $passed, $failed) . PHP_EOL;

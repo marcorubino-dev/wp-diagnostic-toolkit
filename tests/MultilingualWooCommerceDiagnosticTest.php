@@ -11,6 +11,7 @@ require_once __DIR__ . '/../includes/Diagnostics/MultilingualWooCommerceDiagnost
 
 $GLOBALS['wpdt_multilingual_plugins'] = array();
 $GLOBALS['wpdt_multilingual_active_plugins'] = array();
+$GLOBALS['wpdt_multilingual_inventory_available'] = true;
 
 function get_option($name, $default = false)
 {
@@ -26,7 +27,9 @@ function is_multisite()
 
 function get_plugins()
 {
-    return $GLOBALS['wpdt_multilingual_plugins'];
+    return $GLOBALS['wpdt_multilingual_inventory_available']
+        ? $GLOBALS['wpdt_multilingual_plugins']
+        : false;
 }
 
 function wpdt_multilingual_check($condition, $message)
@@ -39,8 +42,36 @@ function wpdt_multilingual_check($condition, $message)
     echo 'PASS: ' . $message . PHP_EOL;
 }
 
+function wpdt_multilingual_assert_evidence($results)
+{
+    foreach ($results as $index => $result) {
+        $evidence = isset($result['evidence']) ? $result['evidence'] : null;
+        $valid = is_array($evidence)
+            && isset($evidence['schema'], $evidence['summary'], $evidence['source'], $evidence['method'], $evidence['limitations'])
+            && 'wpdt.evidence.v1' === $evidence['schema']
+            && is_string($evidence['summary'])
+            && '' !== $evidence['summary']
+            && is_string($evidence['source'])
+            && '' !== $evidence['source']
+            && is_string($evidence['method'])
+            && '' !== $evidence['method']
+            && array_key_exists('observed_value', $evidence)
+            && (is_scalar($evidence['observed_value']) || null === $evidence['observed_value'])
+            && is_array($evidence['limitations']);
+
+        if ($valid) {
+            foreach ($evidence['limitations'] as $limitation) {
+                $valid = $valid && is_string($limitation) && '' !== $limitation;
+            }
+        }
+
+        wpdt_multilingual_check($valid, 'result ' . $index . ' exposes valid structured evidence');
+    }
+}
+
 $diagnostic = new \WPDT\Diagnostics\MultilingualWooCommerceDiagnostic();
 $results = $diagnostic->run();
+wpdt_multilingual_assert_evidence($results);
 
 $expected_ids = array(
     'multilingual_woocommerce.woocommerce_detected',
@@ -89,6 +120,37 @@ wpdt_multilingual_check(
 wpdt_multilingual_check(
     'pass' === $results[1]['status'],
     'detects an active multilingual integration without changing the check identity'
+);
+
+$GLOBALS['wpdt_multilingual_inventory_available'] = false;
+$GLOBALS['wpdt_multilingual_plugins'] = array();
+$GLOBALS['wpdt_multilingual_active_plugins'] = array();
+$results = $diagnostic->run();
+wpdt_multilingual_assert_evidence($results);
+wpdt_multilingual_check(
+    'Inventory unavailable' === $results[0]['value'],
+    'does not report WooCommerce as absent when plugin inventory is unavailable'
+);
+wpdt_multilingual_check(
+    'Inventory unavailable' === $results[1]['value'],
+    'does not report multilingual integrations as absent when plugin inventory is unavailable'
+);
+
+$GLOBALS['wpdt_multilingual_inventory_available'] = true;
+$GLOBALS['wpdt_multilingual_plugins'] = array(
+    'woocommerce/woocommerce.php' => array('Name' => 'WooCommerce'),
+    'polylang/polylang.php' => array('Name' => 'Polylang'),
+);
+$GLOBALS['wpdt_multilingual_active_plugins'] = array();
+$results = $diagnostic->run();
+wpdt_multilingual_assert_evidence($results);
+wpdt_multilingual_check(
+    'Installed; inactive' === $results[0]['value'],
+    'distinguishes installed inactive WooCommerce from an absent plugin'
+);
+wpdt_multilingual_check(
+    'info' === $results[1]['status'],
+    'does not report installed inactive multilingual plugins as active'
 );
 
 echo 'All multilingual and WooCommerce diagnostic tests passed.' . PHP_EOL;

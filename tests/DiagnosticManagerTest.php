@@ -66,7 +66,7 @@ function wpdt_test_diagnostic($id, $name, $results, $on_run = null)
                 call_user_func($this->on_run);
             }
 
-            if ($this->results instanceof Exception) {
+            if ($this->results instanceof Throwable) {
                 throw $this->results;
             }
 
@@ -132,6 +132,16 @@ $broken = wpdt_test_diagnostic(
 $manager->register($environment);
 $manager->register($plugins);
 $manager->register($broken);
+$manager->register(wpdt_test_diagnostic(
+    'engine_error',
+    'Engine Error',
+    new Error('Simulated PHP engine error.')
+));
+$manager->register(wpdt_test_diagnostic(
+    'invalid_output',
+    'Invalid Output',
+    false
+));
 
 $results = $manager->run_all();
 
@@ -193,6 +203,20 @@ wpdt_manager_check(
 wpdt_manager_check(
     $results['broken_module']['results'][0]['evidence'] === 'The diagnostic module threw an exception. Review server logs for details.',
     'does not expose exception class or message in diagnostic evidence'
+);
+
+wpdt_manager_check(
+    $results['engine_error']['results'][0]['outcome'] === RuleResult::OUTCOME_ERROR,
+    'isolates PHP Error throwables without stopping subsequent modules'
+);
+wpdt_manager_check(
+    $results['invalid_output']['results'][0]['outcome'] === RuleResult::OUTCOME_ERROR
+        && $results['invalid_output']['results'][0]['title'] === 'Invalid diagnostic output',
+    'converts a non-array module return value into a normalized error result'
+);
+wpdt_manager_check(
+    $results['engine_error']['results'][0]['evidence'] === 'The diagnostic module threw an exception. Review server logs for details.',
+    'does not expose PHP Error messages in diagnostic evidence'
 );
 
 $native_result = new RuleResult(array(

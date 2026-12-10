@@ -297,7 +297,7 @@ class DiagnosticManager
      * @param string $suffix       Error identifier suffix.
      * @param string $title        Error title.
      * @param string $description  Error description.
-     * @param string $evidence     Supporting evidence.
+     * @param string $evidence     Safe summary of the manager failure.
      * @param array  $seen_ids     IDs already emitted; updated by reference.
      * @param array  $reserved_ids IDs declared by source results.
      * @return RuleResult
@@ -333,7 +333,16 @@ class DiagnosticManager
             'description'    => $description,
             'value'          => null,
             'recommendation' => 'Review the diagnostic implementation and its returned data.',
-            'evidence'       => $evidence,
+            'evidence'       => array(
+                'schema'         => 'wpdt.evidence.v1',
+                'summary'        => $evidence,
+                'source'         => 'DiagnosticManager',
+                'method'         => 'Diagnostic execution and result normalization',
+                'observed_value' => null,
+                'limitations'    => array(
+                    'The manager reports the failure category without exposing internal exception details.',
+                ),
+            ),
             'module'         => $module_id,
         ));
     }

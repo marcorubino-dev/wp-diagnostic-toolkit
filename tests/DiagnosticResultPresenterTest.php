@@ -80,5 +80,17 @@ if ($evidence_result['evidence'] !== $expected_evidence
     exit(1);
 }
 
+if ($evidence_result['evidence_data'] !== array(
+    'schema' => RuleResult::EVIDENCE_SCHEMA_V1,
+    'summary' => 'The PHP runtime version was read.',
+    'source' => 'PHP_VERSION',
+    'method' => 'PHP runtime constant',
+    'observed_value' => '8.2.29',
+    'limitations' => array('This does not assess the hosting provider support policy.'),
+)) {
+    fwrite(STDERR, "FAIL: presenter retains every structured evidence field without mutation.\\n");
+    exit(1);
+}
+
 echo "PASS: preserves skipped status, presents confidence levels, and formats structured evidence.\\n";
 exit(0);

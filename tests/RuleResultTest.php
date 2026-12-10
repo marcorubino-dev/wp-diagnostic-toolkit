@@ -131,6 +131,7 @@ $result = new RuleResult(valid_result_data());
 check_result($result->get('outcome') === 'pass', 'accepts a valid passing result');
 check_result($result->get('severity') === 'none', 'passing result has no severity');
 check_result($result->get('confidence') === 'direct', 'preserves direct confidence');
+check_result($result->get('error_code') === null, 'defaults the optional error code to null');
 check_result($result->to_array()['id'] === 'environment.php_version', 'exports the normalized fields');
 check_result($result->get('evidence')['source'] === 'PHP_VERSION', 'preserves structured evidence');
 
@@ -170,6 +171,21 @@ check_result($inferred_confidence->get('confidence') === 'inferred', 'accepts in
 
 $default_confidence = new RuleResult(valid_result_data(array('confidence' => null)));
 check_result($default_confidence->get('confidence') === 'unknown', 'defaults omitted confidence to unknown');
+
+expect_invalid_result(
+    valid_result_data(array('error_code' => RuleResult::ERROR_CODE_MODULE_OUTPUT)),
+    'rejects an error code on a non-error outcome'
+);
+expect_invalid_result(
+    valid_result_data(array('outcome' => RuleResult::OUTCOME_ERROR, 'error_code' => 'unknown_failure')),
+    'rejects an unsupported error code'
+);
+$error_result = new RuleResult(valid_result_data(array(
+    'outcome' => RuleResult::OUTCOME_ERROR,
+    'severity' => RuleResult::SEVERITY_NONE,
+    'error_code' => RuleResult::ERROR_CODE_MODULE_OUTPUT,
+)));
+check_result($error_result->get('error_code') === 'module_output', 'accepts a supported error code on an error outcome');
 
 $finding = new RuleResult(valid_result_data(array(
     'outcome' => RuleResult::OUTCOME_FINDING,

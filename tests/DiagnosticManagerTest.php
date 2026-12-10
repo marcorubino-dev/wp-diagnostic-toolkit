@@ -201,8 +201,10 @@ wpdt_manager_check(
     'converts a module exception into an explicit error result'
 );
 wpdt_manager_check(
-    $results['broken_module']['results'][0]['evidence'] === 'The diagnostic module threw an exception. Review server logs for details.',
-    'does not expose exception class or message in diagnostic evidence'
+    $results['broken_module']['results'][0]['evidence_data']['schema'] === 'wpdt.evidence.v1'
+        && $results['broken_module']['results'][0]['evidence_data']['source'] === 'DiagnosticManager'
+        && $results['broken_module']['results'][0]['evidence_data']['summary'] === 'The diagnostic module threw an exception. Review server logs for details.',
+    'uses structured evidence without exposing exception class or message'
 );
 
 wpdt_manager_check(
@@ -215,8 +217,10 @@ wpdt_manager_check(
     'converts a non-array module return value into a normalized error result'
 );
 wpdt_manager_check(
-    $results['engine_error']['results'][0]['evidence'] === 'The diagnostic module threw an exception. Review server logs for details.',
-    'does not expose PHP Error messages in diagnostic evidence'
+    $results['engine_error']['results'][0]['evidence_data']['schema'] === 'wpdt.evidence.v1'
+        && $results['engine_error']['results'][0]['evidence_data']['source'] === 'DiagnosticManager'
+        && $results['engine_error']['results'][0]['evidence_data']['summary'] === 'The diagnostic module threw an exception. Review server logs for details.',
+    'uses structured evidence without exposing PHP Error messages'
 );
 
 $native_result = new RuleResult(array(

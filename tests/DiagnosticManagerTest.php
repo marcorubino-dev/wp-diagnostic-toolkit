@@ -172,6 +172,7 @@ wpdt_manager_check(
 );
 wpdt_manager_check(
     $environment_results[2]['outcome'] === RuleResult::OUTCOME_ERROR
+        && $environment_results[2]['error_code'] === RuleResult::ERROR_CODE_DUPLICATE_RESULT
         && $environment_results[2]['title'] === 'Duplicate diagnostic result ID',
     'reports a duplicate ID as an integrity error'
 );
@@ -197,7 +198,8 @@ wpdt_manager_check(
     'continues processing the module after rejecting a foreign namespace'
 );
 wpdt_manager_check(
-    $results['broken_module']['results'][0]['outcome'] === RuleResult::OUTCOME_ERROR,
+    $results['broken_module']['results'][0]['outcome'] === RuleResult::OUTCOME_ERROR
+        && $results['broken_module']['results'][0]['error_code'] === RuleResult::ERROR_CODE_MODULE_EXECUTION,
     'converts a module exception into an explicit error result'
 );
 wpdt_manager_check(
@@ -213,6 +215,7 @@ wpdt_manager_check(
 );
 wpdt_manager_check(
     $results['invalid_output']['results'][0]['outcome'] === RuleResult::OUTCOME_ERROR
+        && $results['invalid_output']['results'][0]['error_code'] === RuleResult::ERROR_CODE_MODULE_OUTPUT
         && $results['invalid_output']['results'][0]['title'] === 'Invalid diagnostic output',
     'converts a non-array module return value into a normalized error result'
 );

@@ -311,6 +311,14 @@ class DiagnosticManager
         array &$seen_ids,
         array &$reserved_ids
     ) {
+        $error_codes = array(
+            'module_execution' => RuleResult::ERROR_CODE_MODULE_EXECUTION,
+            'module_output'    => RuleResult::ERROR_CODE_MODULE_OUTPUT,
+            'duplicate_result' => RuleResult::ERROR_CODE_DUPLICATE_RESULT,
+        );
+        $error_code = isset($error_codes[$suffix])
+            ? $error_codes[$suffix]
+            : RuleResult::ERROR_CODE_INVALID_RESULT;
         $safe_suffix = trim(preg_replace('/[^a-z0-9]+/', '_', strtolower((string) $suffix)), '_');
         $safe_suffix = '' !== $safe_suffix ? $safe_suffix : 'unknown';
         $base_id = $module_id . '.error_' . $safe_suffix;
@@ -328,6 +336,7 @@ class DiagnosticManager
             'id'             => $result_id,
             'title'          => $title,
             'outcome'        => RuleResult::OUTCOME_ERROR,
+            'error_code'     => $error_code,
             'severity'       => RuleResult::SEVERITY_NONE,
             'confidence'     => RuleResult::CONFIDENCE_UNKNOWN,
             'description'    => $description,

@@ -146,7 +146,7 @@ $manager->register(wpdt_test_diagnostic(
 $results = $manager->run_all();
 
 wpdt_manager_check(
-    array('environment', 'plugins', 'broken_module') === array_keys($results),
+    array('environment', 'plugins', 'broken_module', 'engine_error', 'invalid_output') === array_keys($results),
     'preserves module registration order'
 );
 

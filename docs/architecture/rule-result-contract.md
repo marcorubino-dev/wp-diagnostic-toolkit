@@ -58,7 +58,7 @@ The current Toolkit uses `status` values `pass`, `info`, `warning`, and `critica
 | `warning` | `finding` | `warning` |
 | `critical` | `finding` | `critical` |
 
-The legacy mapping is intentionally explicit. The manager represents module execution failures and malformed outputs as `error` results; native `RuleResult` instances may also use `skipped` when a check is intentionally not applicable. The legacy presenter maps both to an informational or warning-compatible status while retaining the normalized `outcome` field.
+The legacy mapping is intentionally explicit. The manager represents module execution failures and malformed outputs as `error` results. Manager-generated errors use the `wpdt.evidence.v1` envelope with `DiagnosticManager` as the source, a safe summary, and an explicit limitation; raw exception classes and messages are not exposed. Native `RuleResult` instances may also use `skipped` when a check is intentionally not applicable. The legacy presenter maps both to an informational or warning-compatible status while retaining the normalized `outcome` field.
 
 ## Stable identifier rules
 

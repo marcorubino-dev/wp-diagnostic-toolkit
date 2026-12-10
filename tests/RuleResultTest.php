@@ -91,6 +91,42 @@ expect_invalid_result(
     'rejects empty structured evidence limitations'
 );
 
+expect_invalid_result(
+    valid_result_data(array('evidence' => array(
+        'schema' => RuleResult::EVIDENCE_SCHEMA_V1,
+        'summary' => 'A summary.',
+        'unexpected' => 'not part of v1',
+    ))),
+    'rejects unknown fields in structured evidence'
+);
+expect_invalid_result(
+    valid_result_data(array('evidence' => array(
+        'schema' => RuleResult::EVIDENCE_SCHEMA_V1,
+        'summary' => 'A summary.',
+        'source' => '   ',
+    ))),
+    'rejects blank structured evidence sources'
+);
+expect_invalid_result(
+    valid_result_data(array('evidence' => array(
+        'schema' => RuleResult::EVIDENCE_SCHEMA_V1,
+        'summary' => 'A summary.',
+        'observed_value' => array('not', 'scalar'),
+    ))),
+    'rejects non-scalar structured observed values'
+);
+
+$minimal_structured_evidence = new RuleResult(valid_result_data(array(
+    'evidence' => array(
+        'schema' => RuleResult::EVIDENCE_SCHEMA_V1,
+        'summary' => 'Only the required summary is available.',
+    ),
+)));
+check_result(
+    $minimal_structured_evidence->get('evidence')['summary'] === 'Only the required summary is available.',
+    'accepts the documented minimal v1 envelope with optional metadata omitted'
+);
+
 $result = new RuleResult(valid_result_data());
 check_result($result->get('outcome') === 'pass', 'accepts a valid passing result');
 check_result($result->get('severity') === 'none', 'passing result has no severity');
@@ -217,6 +253,25 @@ check_result($legacy_pass->get('severity') === 'none', 'adapter maps legacy pass
 check_result($legacy_pass->get('confidence') === 'unknown', 'adapter assigns unknown confidence to legacy results');
 check_result($legacy_pass->get('value') === '8.2.29', 'adapter preserves legacy value');
 check_result($legacy_pass->get('evidence') === 'PHP_VERSION', 'adapter preserves legacy evidence');
+
+$adapter_structured_evidence = array(
+    'schema' => RuleResult::EVIDENCE_SCHEMA_V1,
+    'summary' => 'The PHP runtime version was read.',
+    'source' => 'PHP_VERSION',
+    'method' => 'PHP runtime constant',
+    'observed_value' => '8.2.29',
+    'limitations' => array('Does not assess provider support policy.'),
+);
+$legacy_structured = $adapter->adapt('environment', array(
+    'id' => 'php_version',
+    'name' => 'PHP version',
+    'status' => 'pass',
+    'evidence' => $adapter_structured_evidence,
+));
+check_result(
+    $legacy_structured->get('evidence') === $adapter_structured_evidence,
+    'adapter preserves the complete structured evidence envelope without mutation'
+);
 
 $legacy_explicit_id = $adapter->adapt('woocommerce', array(
     'id' => 'cart_session_scope',

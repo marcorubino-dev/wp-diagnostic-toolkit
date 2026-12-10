@@ -11,6 +11,7 @@ Normalize diagnostic output so collectors, rules, reporting, and the admin UI do
 - `id`: explicitly declared, stable machine-readable identifier in the form `<module_id>.<check_id>` (for example, `environment.php_version`). The check segment uses lowercase `snake_case`, starts with a letter, and must not be derived from presentation text by native producers.
 - `title`: concise human-readable label.
 - `outcome`: `pass`, `finding`, `error`, or `skipped`.
+- `error_code`: optional stable machine-readable category for manager-generated or native error results. Supported values are `module_execution`, `module_output`, `invalid_result`, and `duplicate_result`; it is valid only when `outcome` is `error`.
 - `severity`: `none`, `info`, `warning`, or `critical`.
 - `description`: what was checked and what the result means.
 - `value`: scalar or null; the observed value, when applicable.
@@ -58,7 +59,7 @@ The current Toolkit uses `status` values `pass`, `info`, `warning`, and `critica
 | `warning` | `finding` | `warning` |
 | `critical` | `finding` | `critical` |
 
-The legacy mapping is intentionally explicit. The manager represents module execution failures and malformed outputs as `error` results. Manager-generated errors use the `wpdt.evidence.v1` envelope with `DiagnosticManager` as the source, a safe summary, and an explicit limitation; raw exception classes and messages are not exposed. Native `RuleResult` instances may also use `skipped` when a check is intentionally not applicable. The legacy presenter maps both to an informational or warning-compatible status while retaining the normalized `outcome` field.
+The legacy mapping is intentionally explicit. The manager represents module execution failures and malformed outputs as `error` results. These results expose an optional `error_code` (`module_execution`, `module_output`, `invalid_result`, or `duplicate_result`) so consumers can branch on a stable category rather than parsing a title. Manager-generated errors use the `wpdt.evidence.v1` envelope with `DiagnosticManager` as the source, a safe summary, and an explicit limitation; raw exception classes and messages are not exposed. Native `RuleResult` instances may also use `skipped` when a check is intentionally not applicable. The legacy presenter maps both to an informational or warning-compatible status while retaining the normalized `outcome` field.
 
 ## Stable identifier rules
 

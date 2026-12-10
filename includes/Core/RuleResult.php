@@ -29,6 +29,11 @@ final class RuleResult
 
     const EVIDENCE_SCHEMA_V1 = 'wpdt.evidence.v1';
 
+    const ERROR_CODE_MODULE_EXECUTION = 'module_execution';
+    const ERROR_CODE_MODULE_OUTPUT = 'module_output';
+    const ERROR_CODE_INVALID_RESULT = 'invalid_result';
+    const ERROR_CODE_DUPLICATE_RESULT = 'duplicate_result';
+
     /** @var array<string, mixed> */
     private $data;
 
@@ -104,6 +109,21 @@ final class RuleResult
             throw new \InvalidArgumentException('Error and skipped results must have severity "none".');
         }
 
+        $error_code = isset($data['error_code']) ? $data['error_code'] : null;
+        $allowed_error_codes = array(
+            self::ERROR_CODE_MODULE_EXECUTION,
+            self::ERROR_CODE_MODULE_OUTPUT,
+            self::ERROR_CODE_INVALID_RESULT,
+            self::ERROR_CODE_DUPLICATE_RESULT,
+        );
+        if ($error_code !== null
+            && (!is_string($error_code)
+                || !in_array($error_code, $allowed_error_codes, true)
+                || $data['outcome'] !== self::OUTCOME_ERROR)
+        ) {
+            throw new \\InvalidArgumentException('Field "error_code" must be a supported code on an error result.');
+        }
+
         $value = isset($data['value']) ? $data['value'] : null;
         if (!is_scalar($value) && $value !== null) {
             throw new \InvalidArgumentException('Field "value" must be scalar or null.');
@@ -127,6 +147,7 @@ final class RuleResult
             'id'             => $data['id'],
             'title'          => $data['title'],
             'outcome'        => $data['outcome'],
+            'error_code'     => $error_code,
             'severity'       => $data['severity'],
             'confidence'     => $confidence,
             'description'    => $data['description'],

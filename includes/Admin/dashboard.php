@@ -84,6 +84,7 @@ $report_lines = array(
     'WP Diagnostic Toolkit — Diagnostic report',
     'System status: ' . $system_status,
     'Checks: ' . $total_checks,
+    'Completed checks: ' . ($pass_count + $info_count + $warning_count + $critical_count),
     'Passed: ' . $pass_count,
     'Info: ' . $info_count,
     'Skipped: ' . $skipped_count,
@@ -294,7 +295,10 @@ $module_pages = array(
         </div>
 
         <div class="wpdt-total-checks">
-            <?php echo esc_html($total_checks); ?> diagnostic checks
+            <?php
+            $completed_checks = $pass_count + $info_count + $warning_count + $critical_count;
+            echo esc_html(sprintf('%1$d of %2$d checks completed', $completed_checks, $total_checks));
+            ?>
         </div>
 
     </div>

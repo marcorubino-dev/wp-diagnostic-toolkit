@@ -532,15 +532,12 @@ $module_pages = array(
                                 'Check: ' . $check['name'],
                                 'Status: ' . strtoupper($status),
                                 'Outcome: ' . ($outcome !== '' ? strtoupper($outcome) : 'LEGACY'),
+                                'Interpretation: ' . $check['description'],
                             );
 
                             if ($is_diagnostic_error && ! empty($check['error_code'])) {
                                 $finding_lines[] = 'Error code: ' . $check['error_code'];
                             }
-
-                            $finding_lines = array_merge($finding_lines, array(
-                                'Interpretation: ' . $check['description'],
-                            ));
 
                             if (isset($check['value']) && $check['value'] !== '') {
                                 $finding_lines[] = 'Observed value: ' . $check['value'];

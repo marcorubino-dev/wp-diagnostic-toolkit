@@ -185,6 +185,11 @@ wpdt_dashboard_check(
         && strpos($combined_output, '1 critical') !== false,
     'keeps module-level counts aligned with global classification'
 );
+
+wpdt_dashboard_check(
+    strpos($combined_output, '2/3 completed') !== false,
+    'shows completed-check coverage on each diagnostic module card'
+);
 wpdt_dashboard_check(
     strpos($combined_output, 'wpdt-issue-error') !== false
         && strpos($combined_output, 'wpdt-issue-critical') !== false,

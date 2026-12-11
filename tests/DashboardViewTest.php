@@ -173,6 +173,12 @@ wpdt_dashboard_check(
         && strpos($combined_output, 'Critical: 1') !== false,
     'keeps global warning, diagnostic-error, and critical counters mutually consistent'
 );
+
+wpdt_dashboard_check(
+    strpos($combined_output, 'Completed checks: 2') !== false
+        && strpos($combined_output, '2 of 3 checks completed') !== false,
+    'counts completed checks separately from diagnostic execution errors'
+);
 wpdt_dashboard_check(
     strpos($combined_output, '1 warning') !== false
         && strpos($combined_output, '1 diagnostic errors') !== false

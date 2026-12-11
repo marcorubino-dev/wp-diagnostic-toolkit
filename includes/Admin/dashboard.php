@@ -348,6 +348,10 @@ $module_pages = array(
                 }
 
                 $module_total = count($diagnostic['results']);
+                $module_completed = $module_counts['pass']
+                    + $module_counts['info']
+                    + $module_counts['warning']
+                    + $module_counts['critical'];
 
                 if ($module_counts['critical'] > 0) {
                     $module_status_class = 'critical';
@@ -378,7 +382,7 @@ $module_pages = array(
                 $module_summary_parts = array();
 
                 if ($module_total > 0) {
-                    $module_summary_parts[] = $module_total . ' checks';
+                    $module_summary_parts[] = $module_completed . '/' . $module_total . ' completed';
                 }
 
                 foreach (array('pass', 'info', 'skipped', 'warning', 'diagnostic_error', 'critical', 'unclassified') as $count_key) {

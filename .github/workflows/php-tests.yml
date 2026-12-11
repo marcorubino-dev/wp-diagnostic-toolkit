@@ -50,6 +50,7 @@ jobs:
           php tests/DiagnosticResultPresenterTest.php
           php tests/DiagnosticManagerTest.php
           php tests/DashboardViewTest.php
+          php tests/ModuleViewTest.php
           php tests/ServerDiagnosticTest.php
           php tests/DiskSpaceDiagnosticTest.php
           php tests/HttpSslDiagnosticTest.php

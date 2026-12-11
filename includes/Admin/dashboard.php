@@ -110,6 +110,14 @@ foreach ($diagnostics as $diagnostic) {
             $report_lines[] = 'Outcome: ' . strtoupper(trim($check['outcome']));
         }
 
+        if (isset($check['outcome'], $check['error_code'])
+            && $check['outcome'] === 'error'
+            && is_string($check['error_code'])
+            && $check['error_code'] !== ''
+        ) {
+            $report_lines[] = 'Error code: ' . $check['error_code'];
+        }
+
         $report_lines[] = 'Interpretation: ' . $check['description'];
 
         if (isset($check['value']) && $check['value'] !== '') {
@@ -524,8 +532,15 @@ $module_pages = array(
                                 'Check: ' . $check['name'],
                                 'Status: ' . strtoupper($status),
                                 'Outcome: ' . ($outcome !== '' ? strtoupper($outcome) : 'LEGACY'),
-                                'Interpretation: ' . $check['description'],
                             );
+
+                            if ($is_diagnostic_error && ! empty($check['error_code'])) {
+                                $finding_lines[] = 'Error code: ' . $check['error_code'];
+                            }
+
+                            $finding_lines = array_merge($finding_lines, array(
+                                'Interpretation: ' . $check['description'],
+                            ));
 
                             if (isset($check['value']) && $check['value'] !== '') {
                                 $finding_lines[] = 'Observed value: ' . $check['value'];

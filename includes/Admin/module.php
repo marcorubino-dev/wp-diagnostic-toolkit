@@ -19,6 +19,7 @@ $counts = array(
 $report_lines = array(
     'WP Diagnostic Toolkit — ' . $diagnostic['name'] . ' report',
     'Checks: ' . count($results),
+    'Completed checks: ' . ($counts['pass'] + $counts['info'] + $counts['warning'] + $counts['critical']),
     '',
 );
 
@@ -141,6 +142,12 @@ $report_text = implode("\n", $report_lines);
                     </div>
                 <?php endforeach; ?>
             </div>
+        </div>
+        <div class="wpdt-total-checks">
+            <?php
+            $completed_checks = $counts['pass'] + $counts['info'] + $counts['warning'] + $counts['critical'];
+            echo esc_html(sprintf('%1$d of %2$d checks completed', $completed_checks, count($results)));
+            ?>
         </div>
     </div>
 

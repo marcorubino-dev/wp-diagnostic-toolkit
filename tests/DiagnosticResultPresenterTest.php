@@ -32,6 +32,20 @@ if ($result['confidence_label'] !== 'Not assessed') {
     exit(1);
 }
 
+$error_result = $presenter->present(new RuleResult(array(
+    'id' => 'environment.module_failure',
+    'title' => 'Module execution',
+    'outcome' => RuleResult::OUTCOME_ERROR,
+    'error_code' => RuleResult::ERROR_CODE_MODULE_EXECUTION,
+    'severity' => RuleResult::SEVERITY_NONE,
+    'description' => 'The diagnostic module could not complete.',
+    'module' => 'environment',
+)));
+if ($error_result['error_code'] !== RuleResult::ERROR_CODE_MODULE_EXECUTION) {
+    fwrite(STDERR, "FAIL: preserves stable diagnostic error codes.\\n");
+    exit(1);
+}
+
 $direct = $base;
 $direct['confidence'] = RuleResult::CONFIDENCE_DIRECT;
 $direct_result = $presenter->present(new RuleResult($direct));

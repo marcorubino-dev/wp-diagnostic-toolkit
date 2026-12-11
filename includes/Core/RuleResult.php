@@ -121,7 +121,7 @@ final class RuleResult
                 || !in_array($error_code, $allowed_error_codes, true)
                 || $data['outcome'] !== self::OUTCOME_ERROR)
         ) {
-            throw new \\InvalidArgumentException('Field "error_code" must be a supported code on an error result.');
+            throw new \InvalidArgumentException('Field "error_code" must be a supported code on an error result.');
         }
 
         $value = isset($data['value']) ? $data['value'] : null;

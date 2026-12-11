@@ -49,6 +49,9 @@ foreach ($results as $check) {
     if ($outcome !== '') {
         $report_lines[] = 'Outcome: ' . strtoupper($outcome);
     }
+    if ($outcome === 'error' && ! empty($check['error_code'])) {
+        $report_lines[] = 'Error code: ' . $check['error_code'];
+    }
     $report_lines[] = 'Observed value: ' . (isset($check['value']) ? $check['value'] : '');
 
     foreach (array('description' => 'Interpretation', 'evidence' => 'Observed evidence', 'recommendation' => 'Next step') as $key => $label) {

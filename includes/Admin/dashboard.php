@@ -147,6 +147,8 @@ $module_pages = array(
     'server'                   => 'wpdt-server',
     'disk_space'               => 'wpdt-disk-space',
     'multilingual_woocommerce' => 'wpdt-multilingual-woocommerce',
+    'updates_compatibility'   => 'wpdt-updates-compatibility',
+    'plugin_conflicts'        => 'wpdt-plugin-conflicts',
 );
 ?>
 

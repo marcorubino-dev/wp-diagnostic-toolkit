@@ -19,7 +19,6 @@ $counts = array(
 $report_lines = array(
     'WP Diagnostic Toolkit — ' . $diagnostic['name'] . ' report',
     'Checks: ' . count($results),
-    'Completed checks: ' . ($counts['pass'] + $counts['info'] + $counts['warning'] + $counts['critical']),
     '',
 );
 
@@ -63,6 +62,23 @@ foreach ($results as $check) {
 
     $report_lines[] = '';
 }
+
+array_splice(
+    $report_lines,
+    2,
+    0,
+    array(
+        'Completed checks: ' . ($counts['pass'] + $counts['info'] + $counts['warning'] + $counts['critical']),
+        'Passed: ' . $counts['pass'],
+        'Info: ' . $counts['info'],
+        'Skipped: ' . $counts['skipped'],
+        'Warnings: ' . $counts['warning'],
+        'Diagnostic errors: ' . $counts['diagnostic_error'],
+        'Critical: ' . $counts['critical'],
+        'Unclassified: ' . $counts['unclassified'],
+        '',
+    )
+);
 
 $module_status = $counts['critical'] > 0
     ? 'CRITICAL'

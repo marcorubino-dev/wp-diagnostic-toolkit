@@ -255,5 +255,24 @@ wpdt_dashboard_check(
     'renders one HTML navigation arrow per linked module card'
 );
 
+$navigation_output = wpdt_render_dashboard(array(
+    array(
+        'id' => 'updates_compatibility',
+        'name' => 'Updates & Compatibility',
+        'results' => array(),
+    ),
+    array(
+        'id' => 'plugin_conflicts',
+        'name' => 'Plugin Conflict Intelligence',
+        'results' => array(),
+    ),
+));
+
+wpdt_dashboard_check(
+    strpos($navigation_output, 'page=wpdt-updates-compatibility') !== false
+        && strpos($navigation_output, 'page=wpdt-plugin-conflicts') !== false,
+    'links update-compatibility and plugin-conflict cards to their registered admin pages'
+);
+
 echo PHP_EOL . sprintf('%d passed, %d failed.', $passed, $failed) . PHP_EOL;
 exit($failed === 0 ? 0 : 1);

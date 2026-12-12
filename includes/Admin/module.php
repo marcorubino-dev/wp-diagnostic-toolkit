@@ -43,6 +43,8 @@ foreach ($results as $check) {
         $counts[$status]++;
     }
 
+    $report_lines[] = 'Module: ' . (isset($check['module']) ? $check['module'] : (isset($diagnostic['id']) ? $diagnostic['id'] : 'unknown'));
+    $report_lines[] = 'Check ID: ' . (isset($check['id']) ? $check['id'] : 'unavailable');
     $report_lines[] = 'Check: ' . (isset($check['name']) ? $check['name'] : 'Unnamed check');
     $report_lines[] = 'Status: ' . strtoupper($status);
     $report_lines[] = 'Evidence basis: ' . (isset($check['confidence_label']) ? $check['confidence_label'] : 'Not assessed');

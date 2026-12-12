@@ -114,13 +114,13 @@ $invalid_utf8_result = $presenter->present(new RuleResult(array(
     'description' => 'Legacy evidence contains a malformed UTF-8 byte.',
     'module' => 'environment',
     'evidence' => array(
-        'source' => "runtime\\xB1metadata",
+        'source' => "runtime\xB1metadata",
     ),
 )));
 
 if (strpos($invalid_utf8_result['evidence'], "runtime�metadata") === false
     || $invalid_utf8_result['evidence'] === 'Structured evidence could not be encoded.'
-    || $invalid_utf8_result['evidence_data']['source'] !== "runtime\\xB1metadata"
+    || $invalid_utf8_result['evidence_data']['source'] !== "runtime\xB1metadata"
 ) {
     fwrite(STDERR, "FAIL: preserves legacy evidence when invalid UTF-8 bytes are encountered.\\n");
     exit(1);

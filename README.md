@@ -126,13 +126,17 @@ Run the test scripts from the repository root:
 ```bash
 php tests/PluginDiagnosticTest.php
 php tests/RuleResultTest.php
+php tests/DiagnosticResultPresenterTest.php
 php tests/DiagnosticManagerTest.php
 php tests/DashboardViewTest.php
+php tests/ModuleViewTest.php
 php tests/ServerDiagnosticTest.php
 php tests/DiskSpaceDiagnosticTest.php
 php tests/HttpSslDiagnosticTest.php
 php tests/EnvironmentDiagnosticTest.php
 php tests/ThemeDiagnosticTest.php
+php tests/UpdatesCompatibilityDiagnosticTest.php
+php tests/PluginConflictDiagnosticTest.php
 php tests/MultilingualWooCommerceDiagnosticTest.php
 php tests/AdminMenuTest.php
 php tests/DebugCenterTest.php

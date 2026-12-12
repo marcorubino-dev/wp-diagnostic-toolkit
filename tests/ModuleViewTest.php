@@ -100,5 +100,18 @@ wpdt_module_check(
     'preserves distinct skipped, diagnostic-error, and unclassified categories in the copied report'
 );
 
+wpdt_module_check(
+    strpos($output, 'Passed: 1') !== false
+        && strpos($output, 'Info: 0') !== false
+        && strpos($output, 'Warnings: 1') !== false
+        && strpos($output, 'Critical: 0') !== false,
+    'includes the complete status breakdown in the copied module report'
+);
+
+wpdt_module_check(
+    strpos($output, 'Completed checks: 2') !== false,
+    'calculates completed checks after classifying the module results'
+);
+
 echo PHP_EOL . sprintf('%d passed, %d failed.', $passed, $failed) . PHP_EOL;
 exit($failed === 0 ? 0 : 1);

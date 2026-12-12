@@ -106,5 +106,25 @@ if ($evidence_result['evidence_data'] !== array(
     exit(1);
 }
 
+$invalid_utf8_result = $presenter->present(new RuleResult(array(
+    'id' => 'environment.legacy_evidence',
+    'title' => 'Legacy evidence',
+    'outcome' => RuleResult::OUTCOME_PASS,
+    'severity' => RuleResult::SEVERITY_NONE,
+    'description' => 'Legacy evidence contains a malformed UTF-8 byte.',
+    'module' => 'environment',
+    'evidence' => array(
+        'source' => "runtime\\xB1metadata",
+    ),
+)));
+
+if (strpos($invalid_utf8_result['evidence'], "runtime�metadata") === false
+    || $invalid_utf8_result['evidence'] === 'Structured evidence could not be encoded.'
+    || $invalid_utf8_result['evidence_data']['source'] !== "runtime\\xB1metadata"
+) {
+    fwrite(STDERR, "FAIL: preserves legacy evidence when invalid UTF-8 bytes are encountered.\\n");
+    exit(1);
+}
+
 echo "PASS: preserves skipped status, presents confidence levels, and formats structured evidence.\\n";
 exit(0);

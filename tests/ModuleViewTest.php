@@ -54,6 +54,8 @@ $output = wpdt_render_module(array(
     'name' => 'Test Module',
     'results' => array(
         array(
+            'id' => 'environment.php_version',
+            'module' => 'environment',
             'name' => 'Passing check',
             'status' => 'pass',
             'description' => 'A passing check.',
@@ -111,6 +113,12 @@ wpdt_module_check(
 wpdt_module_check(
     strpos($output, 'Completed checks: 2') !== false,
     'calculates completed checks after classifying the module results'
+);
+
+wpdt_module_check(
+    strpos($output, 'Module: environment') !== false
+        && strpos($output, 'Check ID: environment.php_version') !== false,
+    'includes module and stable check identifiers in the copied report'
 );
 
 echo PHP_EOL . sprintf('%d passed, %d failed.', $passed, $failed) . PHP_EOL;

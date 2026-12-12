@@ -50,7 +50,7 @@ final class DiagnosticResultPresenter
             } else {
                 $encoded_evidence = json_encode(
                     $data['evidence'],
-                    JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+                    JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE
                 );
 
                 $data['evidence'] = $encoded_evidence !== false

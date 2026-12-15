@@ -108,22 +108,24 @@ final class LegacyResultAdapter
     public function adapt_all($module_id, array $legacy_results)
     {
         $results = array();
+        $seen_ids = array();
 
         foreach ($legacy_results as $legacy_result) {
             if (!is_array($legacy_result)) {
-                throw new \InvalidArgumentException('Each legacy diagnostic result must be an array.');
+                throw new \\InvalidArgumentException('Each legacy diagnostic result must be an array.');
             }
 
             $result = $this->adapt($module_id, $legacy_result);
             $result_id = $result->get('id');
 
-            if (isset($results[$result_id])) {
-                throw new \InvalidArgumentException(
+            if (isset($seen_ids[$result_id])) {
+                throw new \\InvalidArgumentException(
                     sprintf('Duplicate legacy diagnostic ID "%s".', $result_id)
                 );
             }
 
-            $results[$result_id] = $result;
+            $seen_ids[$result_id] = true;
+            $results[] = $result;
         }
 
         return $results;

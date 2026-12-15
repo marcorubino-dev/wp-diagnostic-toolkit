@@ -361,6 +361,22 @@ try {
     check_result(true, 'adapter rejects unstable module IDs');
 }
 
+$adapted_list = $adapter->adapt_all('environment', array(
+    array('id' => 'php_version', 'name' => 'PHP version', 'status' => 'pass'),
+    array('id' => 'wp_version', 'name' => 'WordPress version', 'status' => 'info'),
+));
+check_result(
+    array_keys($adapted_list) === array(0, 1)
+        && $adapted_list[0] instanceof RuleResult
+        && $adapted_list[1] instanceof RuleResult,
+    'returns adapted results as an ordered list rather than an ID-keyed map'
+);
+check_result(
+    $adapted_list[0]->get('id') === 'environment.php_version'
+        && $adapted_list[1]->get('id') === 'environment.wp_version',
+    'preserves each stable result ID while maintaining input order'
+);
+
 try {
     $adapter->adapt_all('environment', array(
         array('name' => 'PHP version', 'status' => 'pass'),

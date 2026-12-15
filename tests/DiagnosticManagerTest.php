@@ -389,6 +389,33 @@ wpdt_manager_check(
     'preserves a valid adapter-generated ID that collides with a potential synthetic error ID'
 );
 
+$legacy_qualified_collision_manager = new DiagnosticManager();
+$legacy_qualified_collision_manager->register(wpdt_test_diagnostic(
+    'environment',
+    'Environment',
+    array(
+        'malformed result',
+        array(
+            'id' => 'error_invalid_result_0',
+            'name' => 'Valid legacy result after malformed output',
+            'status' => 'pass',
+        ),
+    )
+));
+$legacy_qualified_collision_output = $legacy_qualified_collision_manager->run_all();
+$legacy_qualified_collision_results = $legacy_qualified_collision_output['environment']['results'];
+
+wpdt_manager_check(
+    $legacy_qualified_collision_results[0]['id'] === 'environment.error_invalid_result_0_2',
+    'reserves the module-qualified form of an explicit legacy ID before generating synthetic errors'
+);
+wpdt_manager_check(
+    $legacy_qualified_collision_results[1]['id'] === 'environment.error_invalid_result_0'
+        && $legacy_qualified_collision_results[1]['name'] === 'Valid legacy result after malformed output'
+        && $legacy_qualified_collision_results[1]['status'] === 'pass',
+    'preserves a valid legacy result when its qualified ID matches a potential synthetic error ID'
+);
+
 $invalid_module_manager = new DiagnosticManager();
 $invalid_module_id_thrown = false;
 

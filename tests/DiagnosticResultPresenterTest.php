@@ -215,7 +215,7 @@ $boolean_evidence_result = $presenter->present(new RuleResult(array(
     ),
 )));
 
-if ($boolean_evidence_result['evidence'] !== "The feature flag was inspected.\\nObserved value: false"
+if ($boolean_evidence_result['evidence'] !== "The feature flag was inspected.\nObserved value: false"
     || $boolean_evidence_result['evidence_data']['observed_value'] !== false
 ) {
     fwrite(STDERR, "FAIL: formats boolean observations without losing their original type.\\n");

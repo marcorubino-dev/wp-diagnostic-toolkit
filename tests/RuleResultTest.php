@@ -107,6 +107,31 @@ expect_invalid_result(
     ))),
     'rejects blank structured evidence sources'
 );
+
+expect_invalid_result(
+    valid_result_data(array('evidence' => array(
+        'schema' => RuleResult::EVIDENCE_SCHEMA_V1,
+        'summary' => 'A summary.',
+        'source' => null,
+    ))),
+    'rejects an explicitly null structured evidence source'
+);
+expect_invalid_result(
+    valid_result_data(array('evidence' => array(
+        'schema' => RuleResult::EVIDENCE_SCHEMA_V1,
+        'summary' => 'A summary.',
+        'method' => null,
+    ))),
+    'rejects an explicitly null structured evidence method'
+);
+expect_invalid_result(
+    valid_result_data(array('evidence' => array(
+        'schema' => RuleResult::EVIDENCE_SCHEMA_V1,
+        'summary' => 'A summary.',
+        'limitations' => null,
+    ))),
+    'rejects explicitly null structured evidence limitations'
+);
 expect_invalid_result(
     valid_result_data(array('evidence' => array(
         'schema' => RuleResult::EVIDENCE_SCHEMA_V1,

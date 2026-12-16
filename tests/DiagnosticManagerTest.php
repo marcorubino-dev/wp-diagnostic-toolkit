@@ -75,6 +75,32 @@ function wpdt_test_diagnostic($id, $name, $results, $on_run = null)
     };
 }
 
+function wpdt_assert_synthetic_error_contract($result, $module_id, $message)
+{
+    $evidence = isset($result['evidence_data']) && is_array($result['evidence_data'])
+        ? $result['evidence_data']
+        : array();
+
+    $valid = isset($result['id'])
+        && preg_match('/^' . preg_quote($module_id, '/') . '\\.error_[a-z0-9]+(?:_[a-z0-9]+)*$/', $result['id'])
+        && isset($result['module']) && $result['module'] === $module_id
+        && isset($result['outcome']) && $result['outcome'] === RuleResult::OUTCOME_ERROR
+        && isset($result['severity']) && $result['severity'] === RuleResult::SEVERITY_NONE
+        && isset($result['error_code'])
+        && in_array($result['error_code'], array(
+            RuleResult::ERROR_CODE_MODULE_EXECUTION,
+            RuleResult::ERROR_CODE_MODULE_OUTPUT,
+            RuleResult::ERROR_CODE_INVALID_RESULT,
+            RuleResult::ERROR_CODE_DUPLICATE_RESULT,
+        ), true)
+        && isset($evidence['schema']) && $evidence['schema'] === RuleResult::EVIDENCE_SCHEMA_V1
+        && isset($evidence['source']) && $evidence['source'] === 'DiagnosticManager'
+        && isset($evidence['summary']) && is_string($evidence['summary']) && trim($evidence['summary']) !== ''
+        && isset($evidence['limitations']) && is_array($evidence['limitations']);
+
+    wpdt_manager_check($valid, $message);
+}
+
 $manager = new DiagnosticManager();
 
 wpdt_manager_check(
@@ -170,11 +196,21 @@ wpdt_manager_check(
         && $environment_results[1]['status'] === 'warning',
     'isolates a malformed result as an explicit error'
 );
+wpdt_assert_synthetic_error_contract(
+    $environment_results[1],
+    'environment',
+    'malformed-result synthetic errors satisfy the complete RuleResult contract'
+);
 wpdt_manager_check(
     $environment_results[2]['outcome'] === RuleResult::OUTCOME_ERROR
         && $environment_results[2]['error_code'] === RuleResult::ERROR_CODE_DUPLICATE_RESULT
         && $environment_results[2]['title'] === 'Duplicate diagnostic result ID',
     'reports a duplicate ID as an integrity error'
+);
+wpdt_assert_synthetic_error_contract(
+    $environment_results[2],
+    'environment',
+    'duplicate-result synthetic errors satisfy the complete RuleResult contract'
 );
 wpdt_manager_check(
     $environment_results[0]['value'] === '8.2.29',
@@ -202,6 +238,11 @@ wpdt_manager_check(
         && $results['broken_module']['results'][0]['error_code'] === RuleResult::ERROR_CODE_MODULE_EXECUTION,
     'converts a module exception into an explicit error result'
 );
+wpdt_assert_synthetic_error_contract(
+    $results['broken_module']['results'][0],
+    'broken_module',
+    'module-execution synthetic errors satisfy the complete RuleResult contract'
+);
 wpdt_manager_check(
     $results['broken_module']['results'][0]['evidence_data']['schema'] === 'wpdt.evidence.v1'
         && $results['broken_module']['results'][0]['evidence_data']['source'] === 'DiagnosticManager'
@@ -218,6 +259,11 @@ wpdt_manager_check(
         && $results['invalid_output']['results'][0]['error_code'] === RuleResult::ERROR_CODE_MODULE_OUTPUT
         && $results['invalid_output']['results'][0]['title'] === 'Invalid diagnostic output',
     'converts a non-array module return value into a normalized error result'
+);
+wpdt_assert_synthetic_error_contract(
+    $results['invalid_output']['results'][0],
+    'invalid_output',
+    'module-output synthetic errors satisfy the complete RuleResult contract'
 );
 wpdt_manager_check(
     $results['engine_error']['results'][0]['evidence_data']['schema'] === 'wpdt.evidence.v1'
@@ -607,6 +653,11 @@ wpdt_manager_check(
     $selective_failure_output['broken_selected']['results'][0]['outcome'] === RuleResult::OUTCOME_ERROR
         && $selective_failure_output['healthy_selected']['results'][0]['name'] === 'Healthy check',
     'isolates a selected module exception and continues with other selected modules'
+);
+wpdt_assert_synthetic_error_contract(
+    $selective_failure_output['broken_selected']['results'][0],
+    'broken_selected',
+    'selected-module synthetic errors satisfy the complete RuleResult contract'
 );
 
 $selective_scope_manager = new DiagnosticManager();

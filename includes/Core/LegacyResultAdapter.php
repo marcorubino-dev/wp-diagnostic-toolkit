@@ -112,14 +112,14 @@ final class LegacyResultAdapter
 
         foreach ($legacy_results as $legacy_result) {
             if (!is_array($legacy_result)) {
-                throw new \\InvalidArgumentException('Each legacy diagnostic result must be an array.');
+                throw new \InvalidArgumentException('Each legacy diagnostic result must be an array.');
             }
 
             $result = $this->adapt($module_id, $legacy_result);
             $result_id = $result->get('id');
 
             if (isset($seen_ids[$result_id])) {
-                throw new \\InvalidArgumentException(
+                throw new \InvalidArgumentException(
                     sprintf('Duplicate legacy diagnostic ID "%s".', $result_id)
                 );
             }

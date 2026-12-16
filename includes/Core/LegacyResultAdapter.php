@@ -79,7 +79,7 @@ final class LegacyResultAdapter
         }
 
         if (array_key_exists('description', $legacy) && !is_string($legacy['description'])) {
-            throw new \\InvalidArgumentException('Legacy result description must be a string when provided.');
+            throw new \InvalidArgumentException('Legacy result description must be a string when provided.');
         }
 
         return new RuleResult(array(

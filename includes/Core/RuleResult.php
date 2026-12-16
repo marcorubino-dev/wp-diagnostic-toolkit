@@ -184,7 +184,9 @@ final class RuleResult
         }
 
         foreach (array('source', 'method') as $field) {
-            if (isset($evidence[$field]) && (!is_string($evidence[$field]) || trim($evidence[$field]) === '')) {
+            if (array_key_exists($field, $evidence)
+                && (!is_string($evidence[$field]) || trim($evidence[$field]) === '')
+            ) {
                 throw new \InvalidArgumentException(sprintf('Structured evidence field "%s" must be a non-empty string when provided.', $field));
             }
         }
@@ -196,7 +198,7 @@ final class RuleResult
             throw new \InvalidArgumentException('Structured evidence field "observed_value" must be scalar or null.');
         }
 
-        if (isset($evidence['limitations'])) {
+        if (array_key_exists('limitations', $evidence)) {
             if (!is_array($evidence['limitations'])) {
                 throw new \InvalidArgumentException('Structured evidence field "limitations" must be an array.');
             }

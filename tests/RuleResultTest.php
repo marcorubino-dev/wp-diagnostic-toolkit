@@ -57,6 +57,16 @@ function expect_invalid_result($data, $message)
     }
 }
 
+function expect_invalid_legacy_result($adapter, $legacy, $message)
+{
+    try {
+        $adapter->adapt('environment', $legacy);
+        check_result(false, $message);
+    } catch (InvalidArgumentException $exception) {
+        check_result(true, $message);
+    }
+}
+
 expect_invalid_result(
     valid_result_data(array('module' => 'Environment')),
     'rejects an unstable module identifier'
@@ -280,6 +290,28 @@ try {
 }
 
 $adapter = new LegacyResultAdapter();
+
+expect_invalid_legacy_result(
+    $adapter,
+    array('name' => 'Invalid value', 'status' => 'pass', 'value' => array('unexpected')),
+    'adapter rejects a non-scalar legacy value'
+);
+expect_invalid_legacy_result(
+    $adapter,
+    array('name' => 'Invalid recommendation', 'status' => 'pass', 'recommendation' => array('unexpected')),
+    'adapter rejects a non-string legacy recommendation'
+);
+expect_invalid_legacy_result(
+    $adapter,
+    array('name' => 'Invalid evidence', 'status' => 'pass', 'evidence' => new stdClass()),
+    'adapter rejects object legacy evidence'
+);
+expect_invalid_legacy_result(
+    $adapter,
+    array('name' => 'Invalid description', 'status' => 'pass', 'description' => array('unexpected')),
+    'adapter rejects a non-string legacy description instead of silently replacing it'
+);
+
 $legacy_pass = $adapter->adapt('environment', array(
     'name' => 'PHP version',
     'value' => '8.2.29',

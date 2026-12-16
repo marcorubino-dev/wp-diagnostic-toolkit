@@ -78,13 +78,17 @@ final class LegacyResultAdapter
             $result_id = $module_id . '.' . $slug;
         }
 
+        if (array_key_exists('description', $legacy) && !is_string($legacy['description'])) {
+            throw new \\InvalidArgumentException('Legacy result description must be a string when provided.');
+        }
+
         return new RuleResult(array(
             'id'             => $result_id,
             'title'          => $legacy['name'],
             'outcome'        => $status_map[$legacy['status']][0],
             'severity'       => $status_map[$legacy['status']][1],
             'confidence'     => RuleResult::CONFIDENCE_UNKNOWN,
-            'description'    => isset($legacy['description']) && is_string($legacy['description'])
+            'description'    => array_key_exists('description', $legacy)
                 ? $legacy['description']
                 : 'No description provided by the legacy diagnostic.',
             'value'          => isset($legacy['value']) ? $legacy['value'] : null,

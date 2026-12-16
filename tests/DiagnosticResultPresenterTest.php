@@ -126,5 +126,101 @@ if (strpos($invalid_utf8_result['evidence'], "runtime�metadata") === false
     exit(1);
 }
 
+
+$presentation_cases = array(
+    array(RuleResult::OUTCOME_PASS, RuleResult::SEVERITY_NONE, 'pass'),
+    array(RuleResult::OUTCOME_FINDING, RuleResult::SEVERITY_INFO, 'info'),
+    array(RuleResult::OUTCOME_FINDING, RuleResult::SEVERITY_WARNING, 'warning'),
+    array(RuleResult::OUTCOME_FINDING, RuleResult::SEVERITY_CRITICAL, 'critical'),
+    array(RuleResult::OUTCOME_ERROR, RuleResult::SEVERITY_NONE, 'warning'),
+    array(RuleResult::OUTCOME_SKIPPED, RuleResult::SEVERITY_NONE, 'skipped'),
+);
+
+foreach ($presentation_cases as $index => $case) {
+    $case_result = $presenter->present(new RuleResult(array(
+        'id' => 'environment.presentation_case_' . $index,
+        'title' => 'Presentation case ' . $index,
+        'outcome' => $case[0],
+        'severity' => $case[1],
+        'description' => 'A status mapping regression case.',
+        'module' => 'environment',
+    )));
+
+    if ($case_result['status'] !== $case[2]
+        || $case_result['outcome'] !== $case[0]
+        || $case_result['severity'] !== $case[1]
+        || $case_result['title'] !== 'Presentation case ' . $index
+        || $case_result['name'] !== $case_result['title']
+        || $case_result['description'] !== 'A status mapping regression case.'
+    ) {
+        fwrite(STDERR, "FAIL: maps normalized outcomes and preserves source fields for case " . $index . ".\\n");
+        exit(1);
+    }
+}
+
+if ($error_result['status'] !== 'warning'
+    || $error_result['outcome'] !== RuleResult::OUTCOME_ERROR
+    || $error_result['severity'] !== RuleResult::SEVERITY_NONE
+    || $error_result['error_code'] !== RuleResult::ERROR_CODE_MODULE_EXECUTION
+) {
+    fwrite(STDERR, "FAIL: keeps error semantics distinct while using the legacy warning status.\\n");
+    exit(1);
+}
+
+$string_evidence_result = $presenter->present(new RuleResult(array(
+    'id' => 'environment.string_evidence',
+    'title' => 'String evidence',
+    'outcome' => RuleResult::OUTCOME_PASS,
+    'severity' => RuleResult::SEVERITY_NONE,
+    'description' => 'Legacy string evidence remains compatible.',
+    'module' => 'environment',
+    'evidence' => 'Legacy evidence text.',
+)));
+
+if ($string_evidence_result['evidence'] !== 'Legacy evidence text.'
+    || array_key_exists('evidence_data', $string_evidence_result)
+) {
+    fwrite(STDERR, "FAIL: preserves legacy string evidence without fabricating structured data.\\n");
+    exit(1);
+}
+
+$null_evidence_result = $presenter->present(new RuleResult(array(
+    'id' => 'environment.null_evidence',
+    'title' => 'No evidence',
+    'outcome' => RuleResult::OUTCOME_PASS,
+    'severity' => RuleResult::SEVERITY_NONE,
+    'description' => 'No evidence was supplied.',
+    'module' => 'environment',
+    'evidence' => null,
+)));
+
+if ($null_evidence_result['evidence'] !== null
+    || array_key_exists('evidence_data', $null_evidence_result)
+) {
+    fwrite(STDERR, "FAIL: preserves absent evidence without adding an empty payload.\\n");
+    exit(1);
+}
+
+$boolean_evidence_result = $presenter->present(new RuleResult(array(
+    'id' => 'environment.boolean_evidence',
+    'title' => 'Boolean evidence',
+    'outcome' => RuleResult::OUTCOME_PASS,
+    'severity' => RuleResult::SEVERITY_NONE,
+    'description' => 'Boolean observations use explicit text.',
+    'module' => 'environment',
+    'evidence' => array(
+        'schema' => RuleResult::EVIDENCE_SCHEMA_V1,
+        'summary' => 'The feature flag was inspected.',
+        'observed_value' => false,
+    ),
+)));
+
+if ($boolean_evidence_result['evidence'] !== "The feature flag was inspected.\\nObserved value: false"
+    || $boolean_evidence_result['evidence_data']['observed_value'] !== false
+) {
+    fwrite(STDERR, "FAIL: formats boolean observations without losing their original type.\\n");
+    exit(1);
+}
+
 echo "PASS: preserves skipped status, presents confidence levels, and formats structured evidence.\\n";
 exit(0);

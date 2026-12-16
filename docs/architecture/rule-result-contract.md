@@ -19,6 +19,20 @@ Normalize diagnostic output so collectors, rules, reporting, and the admin UI do
 - `evidence`: legacy string, legacy unversioned array, or a versioned structured evidence record. Evidence must explain what supports the result without exposing secrets.
 - `module`: stable module identifier such as `environment`, `plugins`, or `server`. Module IDs start with a lowercase letter and use lowercase letters, digits, underscores, and hyphens; dots are reserved as the separator in finding IDs.
 
+## Legacy adapter input validation
+
+`LegacyResultAdapter::adapt()` is a compatibility boundary, not a permissive type-coercion layer:
+
+- `module_id` must be a stable lowercase module identifier without dots.
+- `name` must be a non-empty string and `status` must be one of the four explicitly mapped legacy statuses.
+- An explicitly supplied `id` must be a non-empty string. A valid unnamespaced check ID is qualified with the supplied module; an already namespaced ID must use that same module. Invalid explicit IDs are rejected rather than replaced.
+- When `id` is omitted, a compatibility ID may be derived from `name`. This fallback is not a stability guarantee and is not permitted for new native producers.
+- `description`, when supplied, must be a string. When omitted, the adapter supplies a compatibility description.
+- `value` must be scalar or null; `recommendation` must be a string or null; `evidence` must be a string, array, or null. Objects and other unsupported types are rejected by the normalized `RuleResult` validation rather than silently coerced.
+- Legacy evidence strings and unversioned arrays are preserved during migration. Versioned evidence arrays are validated against the v1 envelope.
+
+The adapter preserves valid legacy values; it does not sanitize arbitrary objects into displayable text. Bulk adaptation also rejects duplicate normalized IDs and returns an ordered list of `RuleResult` objects.
+
 ## Evidence structure
 
 New producers should use the versioned `wpdt.evidence.v1` associative array:
@@ -96,12 +110,12 @@ Other integrated diagnostics previously relied on the legacy adapter's title-der
 ## Acceptance criteria
 
 1. The contract is documented before runtime refactoring.
-2. Existing diagnostics can be adapted without losing their current label, value, description, recommendation, or evidence.
+2. Existing diagnostics can be adapted without losing valid legacy labels, values, descriptions, recommendations, or evidence; malformed optional fields are rejected rather than silently coerced.
 3. Versioned structured evidence validates its schema, required summary, optional source and method, observed value, and limitations; legacy evidence remains compatible.
-3. Unknown outcomes/severities are rejected or safely normalized; they are not silently presented as healthy.
-4. Reporting can count passed checks, findings by severity, errors, and skipped checks separately.
-5. Unit tests cover valid states, invalid combinations, and legacy mapping before the new contract becomes the dashboard's source of truth.
-6. Every integrated diagnostic check declares an explicit namespaced ID, including checks generated from bounded runtime inventories.
-7. A `RuleResult` with a missing module prefix, mismatched module prefix, or invalid check segment is rejected.
-8. Module registration rejects IDs containing the reserved namespace separator.
-9. Synthetic error results conform to the same ID grammar.
+4. Unknown outcomes and severities are rejected; they are not silently presented as healthy.
+5. Reporting can count passed checks, findings by severity, errors, and skipped checks separately.
+6. Unit tests cover valid states, invalid combinations, and legacy mapping before the new contract becomes the dashboard's source of truth.
+7. Every integrated diagnostic check declares an explicit namespaced ID, including checks generated from bounded runtime inventories.
+8. A `RuleResult` with a missing module prefix, mismatched module prefix, or invalid check segment is rejected.
+9. Module registration rejects IDs containing the reserved namespace separator.
+10. Synthetic error results conform to the same ID grammar.

@@ -121,5 +121,36 @@ wpdt_module_check(
     'includes module and stable check identifiers in the copied report'
 );
 
+
+$boolean_output = wpdt_render_module(array(
+    'name' => 'Boolean Values',
+    'results' => array(
+        array(
+            'id' => 'environment.feature_enabled',
+            'module' => 'environment',
+            'name' => 'Feature enabled',
+            'status' => 'pass',
+            'value' => true,
+            'description' => 'The feature is enabled.',
+        ),
+        array(
+            'id' => 'environment.feature_disabled',
+            'module' => 'environment',
+            'name' => 'Feature disabled',
+            'status' => 'pass',
+            'value' => false,
+            'description' => 'The feature is disabled.',
+        ),
+    ),
+));
+
+wpdt_module_check(
+    strpos($boolean_output, '<td>true</td>') !== false
+        && strpos($boolean_output, '<td>false</td>') !== false
+        && strpos($boolean_output, 'Observed value: true') !== false
+        && strpos($boolean_output, 'Observed value: false') !== false,
+    'renders true and false explicitly in the module table and copied report'
+);
+
 echo PHP_EOL . sprintf('%d passed, %d failed.', $passed, $failed) . PHP_EOL;
 exit($failed === 0 ? 0 : 1);

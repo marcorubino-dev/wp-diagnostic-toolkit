@@ -63,6 +63,25 @@ final class DiagnosticResultPresenter
     }
 
     /**
+     * Format scalar observations without conflating false, null, zero, or empty strings.
+     *
+     * @param mixed $value Observed scalar value.
+     * @return string
+     */
+    private function format_observed_value($value)
+    {
+        if ($value === null) {
+            return 'null';
+        }
+
+        if (is_bool($value)) {
+            return $value ? 'true' : 'false';
+        }
+
+        return $value === '' ? '""' : (string) $value;
+    }
+
+    /**
      * Format validated v1 evidence for existing text-based admin templates.
      *
      * @param array $evidence Evidence envelope.
@@ -78,11 +97,8 @@ final class DiagnosticResultPresenter
         if (isset($evidence['method'])) {
             $lines[] = 'Method: ' . $evidence['method'];
         }
-        if (array_key_exists('observed_value', $evidence) && $evidence['observed_value'] !== null) {
-            $value = is_bool($evidence['observed_value'])
-                ? ($evidence['observed_value'] ? 'true' : 'false')
-                : (string) $evidence['observed_value'];
-            $lines[] = 'Observed value: ' . $value;
+        if (array_key_exists('observed_value', $evidence)) {
+            $lines[] = 'Observed value: ' . $this->format_observed_value($evidence['observed_value']);
         }
         if (!empty($evidence['limitations'])) {
             $lines[] = 'Limitations: ' . implode('; ', $evidence['limitations']);

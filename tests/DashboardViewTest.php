@@ -274,5 +274,37 @@ wpdt_dashboard_check(
     'links update-compatibility and plugin-conflict cards to their registered admin pages'
 );
 
+
+$boolean_output = wpdt_render_dashboard(array(
+    array(
+        'id' => 'environment',
+        'name' => 'WordPress Environment',
+        'results' => array(
+            array(
+                'id' => 'environment.feature_enabled',
+                'name' => 'Feature enabled',
+                'status' => 'pass',
+                'outcome' => 'pass',
+                'value' => true,
+                'description' => 'The feature is enabled.',
+            ),
+            array(
+                'id' => 'environment.feature_disabled',
+                'name' => 'Feature disabled',
+                'status' => 'pass',
+                'outcome' => 'pass',
+                'value' => false,
+                'description' => 'The feature is disabled.',
+            ),
+        ),
+    ),
+));
+
+wpdt_dashboard_check(
+    strpos($boolean_output, 'Observed value: true') !== false
+        && strpos($boolean_output, 'Observed value: false') !== false,
+    'preserves true and false in the copied dashboard report'
+);
+
 echo PHP_EOL . sprintf('%d passed, %d failed.', $passed, $failed) . PHP_EOL;
 exit($failed === 0 ? 0 : 1);

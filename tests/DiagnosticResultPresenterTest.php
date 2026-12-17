@@ -222,5 +222,37 @@ if ($boolean_evidence_result['evidence'] !== "The feature flag was inspected.\nO
     exit(1);
 }
 
+
+$observed_value_cases = array(
+    array('null', null),
+    array('zero', 0),
+    array('false', false),
+    array('empty', ''),
+);
+
+foreach ($observed_value_cases as $index => $case) {
+    $case_result = $presenter->present(new RuleResult(array(
+        'id' => 'environment.evidence_value_' . $index,
+        'title' => 'Evidence value ' . $case[0],
+        'outcome' => RuleResult::OUTCOME_PASS,
+        'severity' => RuleResult::SEVERITY_NONE,
+        'description' => 'Structured evidence edge case.',
+        'module' => 'environment',
+        'evidence' => array(
+            'schema' => RuleResult::EVIDENCE_SCHEMA_V1,
+            'summary' => 'An explicit value was observed.',
+            'observed_value' => $case[1],
+        ),
+    )));
+
+    $expected_value = $case[0] === 'empty' ? '""' : $case[0];
+    if (strpos($case_result['evidence'], 'Observed value: ' . $expected_value) === false
+        || $case_result['evidence_data']['observed_value'] !== $case[1]
+    ) {
+        fwrite(STDERR, "FAIL: formats and preserves structured " . $case[0] . " observed values.\\n");
+        exit(1);
+    }
+}
+
 echo "PASS: preserves skipped status, presents confidence levels, and formats structured evidence.\\n";
 exit(0);

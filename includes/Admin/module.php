@@ -18,6 +18,19 @@ $format_observed_value = function ($value) {
     return $value === '' ? '""' : (string) $value;
 };
 
+$format_evidence_data = function ($evidence) {
+    if (! is_array($evidence)) {
+        return null;
+    }
+
+    $encoded = json_encode(
+        $evidence,
+        JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE
+    );
+
+    return $encoded !== false ? $encoded : null;
+};
+
 $counts = array(
     'pass'     => 0,
     'info'     => 0,
@@ -73,6 +86,14 @@ foreach ($results as $check) {
     foreach (array('description' => 'Interpretation', 'evidence' => 'Observed evidence', 'recommendation' => 'Next step') as $key => $label) {
         if (! empty($check[$key])) {
             $report_lines[] = $label . ': ' . $check[$key];
+        }
+    }
+
+    $evidence_data = isset($check['evidence_data']) ? $format_evidence_data($check['evidence_data']) : null;
+    if ($evidence_data !== null) {
+        $report_lines[] = 'Evidence data (JSON):';
+        foreach (explode("\\n", $evidence_data) as $evidence_line) {
+            $report_lines[] = '  ' . $evidence_line;
         }
     }
 

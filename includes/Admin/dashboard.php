@@ -561,7 +561,7 @@ $module_pages = array(
                                 $finding_lines[] = 'Error code: ' . $check['error_code'];
                             }
 
-                            if (isset($check['value']) && $check['value'] !== '') {
+                            if (array_key_exists('value', $check) && (is_scalar($check['value']) || $check['value'] === null)) {
                                 $finding_lines[] = 'Observed value: ' . $format_observed_value($check['value']);
                             }
 

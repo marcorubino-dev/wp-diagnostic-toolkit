@@ -520,7 +520,7 @@ $module_pages = array(
                                 <?php echo esc_html($check['description']); ?>
                             </p>
 
-                            <?php if (isset($check['value']) && $check['value'] !== '') : ?>
+                            <?php if (array_key_exists('value', $check) && (is_scalar($check['value']) || $check['value'] === null)) : ?>
 
                                 <p class="wpdt-issue-detail">
                                     <strong>Observed:</strong>

@@ -306,5 +306,27 @@ wpdt_dashboard_check(
     'preserves true and false in the copied dashboard report'
 );
 
+
+$edge_values_output = wpdt_render_dashboard(array(
+    array(
+        'id' => 'environment',
+        'name' => 'WordPress Environment',
+        'results' => array(
+            array('name' => 'Null value', 'status' => 'pass', 'value' => null, 'description' => 'Null is explicit.'),
+            array('name' => 'Zero value', 'status' => 'pass', 'value' => 0, 'description' => 'Zero is explicit.'),
+            array('name' => 'False value', 'status' => 'pass', 'value' => false, 'description' => 'False is explicit.'),
+            array('name' => 'Empty value', 'status' => 'pass', 'value' => '', 'description' => 'Empty string is explicit.'),
+        ),
+    ),
+));
+
+wpdt_dashboard_check(
+    strpos($edge_values_output, 'Observed value: null') !== false
+        && strpos($edge_values_output, 'Observed value: 0') !== false
+        && strpos($edge_values_output, 'Observed value: false') !== false
+        && strpos($edge_values_output, 'Observed value: ""') !== false,
+    'preserves null, zero, false, and empty string in dashboard copied reports'
+);
+
 echo PHP_EOL . sprintf('%d passed, %d failed.', $passed, $failed) . PHP_EOL;
 exit($failed === 0 ? 0 : 1);

@@ -7,7 +7,15 @@ $results = isset($diagnostic['results']) && is_array($diagnostic['results'])
     : array();
 
 $format_observed_value = function ($value) {
-    return is_bool($value) ? ($value ? 'true' : 'false') : (string) $value;
+    if ($value === null) {
+        return 'null';
+    }
+
+    if (is_bool($value)) {
+        return $value ? 'true' : 'false';
+    }
+
+    return $value === '' ? '""' : (string) $value;
 };
 
 $counts = array(
@@ -58,7 +66,9 @@ foreach ($results as $check) {
     if ($outcome === 'error' && ! empty($check['error_code'])) {
         $report_lines[] = 'Error code: ' . $check['error_code'];
     }
-    $report_lines[] = 'Observed value: ' . (isset($check['value']) ? $format_observed_value($check['value']) : '');
+    if (array_key_exists('value', $check) && (is_scalar($check['value']) || $check['value'] === null)) {
+        $report_lines[] = 'Observed value: ' . $format_observed_value($check['value']);
+    }
 
     foreach (array('description' => 'Interpretation', 'evidence' => 'Observed evidence', 'recommendation' => 'Next step') as $key => $label) {
         if (! empty($check[$key])) {
@@ -229,7 +239,7 @@ $report_text = implode("\n", $report_lines);
                         ?>
                         <tr>
                             <td><strong><?php echo esc_html(isset($check['name']) ? $check['name'] : 'Unnamed check'); ?></strong></td>
-                            <td><?php echo esc_html(isset($check['value']) && is_scalar($check['value']) ? $format_observed_value($check['value']) : ''); ?></td>
+                            <td><?php echo esc_html(array_key_exists('value', $check) && (is_scalar($check['value']) || $check['value'] === null) ? $format_observed_value($check['value']) : ''); ?></td>
                             <td>
                                 <span class="wpdt-check-status wpdt-check-status-<?php echo esc_attr($status); ?>">
                                     <span aria-hidden="true"><?php echo esc_html($icon); ?></span>

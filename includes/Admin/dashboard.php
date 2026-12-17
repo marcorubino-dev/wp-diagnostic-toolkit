@@ -3,7 +3,15 @@
 defined('ABSPATH') || exit;
 
 $format_observed_value = function ($value) {
-    return is_bool($value) ? ($value ? 'true' : 'false') : (string) $value;
+    if ($value === null) {
+        return 'null';
+    }
+
+    if (is_bool($value)) {
+        return $value ? 'true' : 'false';
+    }
+
+    return $value === '' ? '""' : (string) $value;
 };
 
 $total_checks    = 0;
@@ -125,7 +133,7 @@ foreach ($diagnostics as $diagnostic) {
 
         $report_lines[] = 'Interpretation: ' . $check['description'];
 
-        if (isset($check['value']) && $check['value'] !== '') {
+        if (array_key_exists('value', $check) && (is_scalar($check['value']) || $check['value'] === null)) {
             $report_lines[] = 'Observed value: ' . $format_observed_value($check['value']);
         }
 

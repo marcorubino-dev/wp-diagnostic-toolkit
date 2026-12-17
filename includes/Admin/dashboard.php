@@ -14,6 +14,19 @@ $format_observed_value = function ($value) {
     return $value === '' ? '""' : (string) $value;
 };
 
+$format_evidence_data = function ($evidence) {
+    if (! is_array($evidence)) {
+        return null;
+    }
+
+    $encoded = json_encode(
+        $evidence,
+        JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE
+    );
+
+    return $encoded !== false ? $encoded : null;
+};
+
 $total_checks    = 0;
 $pass_count      = 0;
 $info_count      = 0;
@@ -139,6 +152,14 @@ foreach ($diagnostics as $diagnostic) {
 
         if (! empty($check['evidence'])) {
             $report_lines[] = 'Observed evidence: ' . $check['evidence'];
+        }
+
+        $evidence_data = isset($check['evidence_data']) ? $format_evidence_data($check['evidence_data']) : null;
+        if ($evidence_data !== null) {
+            $report_lines[] = 'Evidence data (JSON):';
+            foreach (explode("\\n", $evidence_data) as $evidence_line) {
+                $report_lines[] = '  ' . $evidence_line;
+            }
         }
 
         if (! empty($check['recommendation'])) {

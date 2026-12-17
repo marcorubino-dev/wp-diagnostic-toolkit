@@ -167,14 +167,14 @@ wpdt_module_check(
     strpos($edge_values_output, '<td>null</td>') !== false
         && strpos($edge_values_output, '<td>0</td>') !== false
         && strpos($edge_values_output, '<td>false</td>') !== false
-        && strpos($edge_values_output, '<td>""</td>') !== false,
+        && strpos($edge_values_output, '<td>&quot;&quot;</td>') !== false,
     'distinguishes null, zero, false, and empty string in the module table'
 );
 wpdt_module_check(
     strpos($edge_values_output, 'Observed value: null') !== false
         && strpos($edge_values_output, 'Observed value: 0') !== false
         && strpos($edge_values_output, 'Observed value: false') !== false
-        && strpos($edge_values_output, 'Observed value: ""') !== false,
+        && strpos($edge_values_output, 'Observed value: &quot;&quot;') !== false,
     'preserves all explicit edge-case values in the copied module report'
 );
 

@@ -152,5 +152,31 @@ wpdt_module_check(
     'renders true and false explicitly in the module table and copied report'
 );
 
+
+$edge_values_output = wpdt_render_module(array(
+    'name' => 'Value edge cases',
+    'results' => array(
+        array('name' => 'Null value', 'status' => 'pass', 'value' => null, 'description' => 'Null is explicit.'),
+        array('name' => 'Zero value', 'status' => 'pass', 'value' => 0, 'description' => 'Zero is explicit.'),
+        array('name' => 'False value', 'status' => 'pass', 'value' => false, 'description' => 'False is explicit.'),
+        array('name' => 'Empty value', 'status' => 'pass', 'value' => '', 'description' => 'Empty string is explicit.'),
+    ),
+));
+
+wpdt_module_check(
+    strpos($edge_values_output, '<td>null</td>') !== false
+        && strpos($edge_values_output, '<td>0</td>') !== false
+        && strpos($edge_values_output, '<td>false</td>') !== false
+        && strpos($edge_values_output, '<td>""</td>') !== false,
+    'distinguishes null, zero, false, and empty string in the module table'
+);
+wpdt_module_check(
+    strpos($edge_values_output, 'Observed value: null') !== false
+        && strpos($edge_values_output, 'Observed value: 0') !== false
+        && strpos($edge_values_output, 'Observed value: false') !== false
+        && strpos($edge_values_output, 'Observed value: ""') !== false,
+    'preserves all explicit edge-case values in the copied module report'
+);
+
 echo PHP_EOL . sprintf('%d passed, %d failed.', $passed, $failed) . PHP_EOL;
 exit($failed === 0 ? 0 : 1);

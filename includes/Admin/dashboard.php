@@ -2,6 +2,10 @@
 
 defined('ABSPATH') || exit;
 
+$format_observed_value = function ($value) {
+    return is_bool($value) ? ($value ? 'true' : 'false') : (string) $value;
+};
+
 $total_checks    = 0;
 $pass_count      = 0;
 $info_count      = 0;
@@ -122,7 +126,7 @@ foreach ($diagnostics as $diagnostic) {
         $report_lines[] = 'Interpretation: ' . $check['description'];
 
         if (isset($check['value']) && $check['value'] !== '') {
-            $report_lines[] = 'Observed value: ' . $check['value'];
+            $report_lines[] = 'Observed value: ' . $format_observed_value($check['value']);
         }
 
         if (! empty($check['evidence'])) {
@@ -512,7 +516,7 @@ $module_pages = array(
 
                                 <p class="wpdt-issue-detail">
                                     <strong>Observed:</strong>
-                                    <?php echo esc_html($check['value']); ?>
+                                    <?php echo esc_html($format_observed_value($check['value'])); ?>
                                 </p>
 
                             <?php endif; ?>
@@ -550,7 +554,7 @@ $module_pages = array(
                             }
 
                             if (isset($check['value']) && $check['value'] !== '') {
-                                $finding_lines[] = 'Observed value: ' . $check['value'];
+                                $finding_lines[] = 'Observed value: ' . $format_observed_value($check['value']);
                             }
 
                             if (! empty($check['evidence'])) {

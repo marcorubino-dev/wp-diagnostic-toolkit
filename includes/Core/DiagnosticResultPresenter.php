@@ -48,10 +48,7 @@ final class DiagnosticResultPresenter
             if (isset($data['evidence']['schema']) && $data['evidence']['schema'] === RuleResult::EVIDENCE_SCHEMA_V1) {
                 $data['evidence'] = $this->format_structured_evidence($data['evidence']);
             } else {
-                $encoded_evidence = json_encode(
-                    $data['evidence'],
-                    JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE
-                );
+                $encoded_evidence = EvidenceFormatter::encode_json($data['evidence']);
 
                 $data['evidence'] = $encoded_evidence !== false
                     ? $encoded_evidence
@@ -60,25 +57,6 @@ final class DiagnosticResultPresenter
         }
 
         return $data;
-    }
-
-    /**
-     * Format scalar observations without conflating false, null, zero, or empty strings.
-     *
-     * @param mixed $value Observed scalar value.
-     * @return string
-     */
-    private function format_observed_value($value)
-    {
-        if ($value === null) {
-            return 'null';
-        }
-
-        if (is_bool($value)) {
-            return $value ? 'true' : 'false';
-        }
-
-        return $value === '' ? '""' : (string) $value;
     }
 
     /**
@@ -98,7 +76,7 @@ final class DiagnosticResultPresenter
             $lines[] = 'Method: ' . $evidence['method'];
         }
         if (array_key_exists('observed_value', $evidence)) {
-            $lines[] = 'Observed value: ' . $this->format_observed_value($evidence['observed_value']);
+            $lines[] = 'Observed value: ' . EvidenceFormatter::format_observed_value($evidence['observed_value']);
         }
         if (!empty($evidence['limitations'])) {
             $lines[] = 'Limitations: ' . implode('; ', $evidence['limitations']);

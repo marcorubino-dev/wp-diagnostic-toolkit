@@ -178,5 +178,33 @@ wpdt_module_check(
     'preserves all explicit edge-case values in the copied module report'
 );
 
+$structured_evidence_output = wpdt_render_module(array(
+    'name' => 'Structured Evidence',
+    'results' => array(
+        array(
+            'name' => 'Cache inspection',
+            'status' => 'pass',
+            'description' => 'Cache is configured.',
+            'evidence' => 'The cache configuration was inspected.',
+            'evidence_data' => array(
+                'schema' => 'wpdt.evidence.v1',
+                'summary' => 'Cache configuration was inspected.',
+                'source' => 'wp-config.php',
+                'method' => 'constant inspection',
+                'observed_value' => false,
+                'limitations' => array('Runtime cache hit rate was not measured.'),
+            ),
+        ),
+    ),
+));
+
+wpdt_module_check(
+    strpos($structured_evidence_output, 'Evidence data (JSON):') !== false
+        && strpos($structured_evidence_output, '"schema": "wpdt.evidence.v1"') !== false
+        && strpos($structured_evidence_output, '"observed_value": false') !== false
+        && strpos($structured_evidence_output, 'Runtime cache hit rate was not measured.') !== false,
+    'includes the complete structured evidence payload in the copied module report'
+);
+
 echo PHP_EOL . sprintf('%d passed, %d failed.', $passed, $failed) . PHP_EOL;
 exit($failed === 0 ? 0 : 1);

@@ -245,7 +245,7 @@ foreach ($observed_value_cases as $index => $case) {
         ),
     )));
 
-    $expected_value = $case[0] === 'empty' ? '""' : $case[0];
+    $expected_value = $case[0] === 'empty' ? '""' : ($case[0] === 'zero' ? '0' : $case[0]);
     if (strpos($case_result['evidence'], 'Observed value: ' . $expected_value) === false
         || $case_result['evidence_data']['observed_value'] !== $case[1]
     ) {

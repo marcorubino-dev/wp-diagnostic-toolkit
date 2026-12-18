@@ -328,5 +328,37 @@ wpdt_dashboard_check(
     'preserves null, zero, false, and empty string in dashboard copied reports'
 );
 
+$structured_evidence_output = wpdt_render_dashboard(array(
+    array(
+        'id' => 'environment',
+        'name' => 'WordPress Environment',
+        'results' => array(
+            array(
+                'name' => 'Cache inspection',
+                'status' => 'pass',
+                'outcome' => 'pass',
+                'description' => 'Cache is configured.',
+                'evidence' => 'The cache configuration was inspected.',
+                'evidence_data' => array(
+                    'schema' => 'wpdt.evidence.v1',
+                    'summary' => 'Cache configuration was inspected.',
+                    'source' => 'wp-config.php',
+                    'method' => 'constant inspection',
+                    'observed_value' => false,
+                    'limitations' => array('Runtime cache hit rate was not measured.'),
+                ),
+            ),
+        ),
+    ),
+));
+
+wpdt_dashboard_check(
+    strpos($structured_evidence_output, 'Evidence data (JSON):') !== false
+        && strpos($structured_evidence_output, '"schema": "wpdt.evidence.v1"') !== false
+        && strpos($structured_evidence_output, '"observed_value": false') !== false
+        && strpos($structured_evidence_output, 'Runtime cache hit rate was not measured.') !== false,
+    'includes the complete structured evidence payload in the copied dashboard report'
+);
+
 echo PHP_EOL . sprintf('%d passed, %d failed.', $passed, $failed) . PHP_EOL;
 exit($failed === 0 ? 0 : 1);

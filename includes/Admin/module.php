@@ -92,7 +92,7 @@ foreach ($results as $check) {
     $evidence_data = isset($check['evidence_data']) ? $format_evidence_data($check['evidence_data']) : null;
     if ($evidence_data !== null) {
         $report_lines[] = 'Evidence data (JSON):';
-        foreach (explode("\\n", $evidence_data) as $evidence_line) {
+        foreach (explode("\n", $evidence_data) as $evidence_line) {
             $report_lines[] = '  ' . $evidence_line;
         }
     }

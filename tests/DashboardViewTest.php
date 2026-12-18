@@ -354,8 +354,8 @@ $structured_evidence_output = wpdt_render_dashboard(array(
 
 wpdt_dashboard_check(
     strpos($structured_evidence_output, 'Evidence data (JSON):') !== false
-        && strpos($structured_evidence_output, '"schema": "wpdt.evidence.v1"') !== false
-        && strpos($structured_evidence_output, '"observed_value": false') !== false
+        && strpos($structured_evidence_output, '&quot;schema&quot;: &quot;wpdt.evidence.v1&quot;') !== false
+        && strpos($structured_evidence_output, '&quot;observed_value&quot;: false') !== false
         && strpos($structured_evidence_output, 'Runtime cache hit rate was not measured.') !== false,
     'includes the complete structured evidence payload in the copied dashboard report'
 );

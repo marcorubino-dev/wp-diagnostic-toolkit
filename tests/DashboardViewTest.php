@@ -353,11 +353,20 @@ $structured_evidence_output = wpdt_render_dashboard(array(
 ));
 
 wpdt_dashboard_check(
-    strpos($structured_evidence_output, 'Evidence data (JSON):') !== false
-        && strpos($structured_evidence_output, '&quot;schema&quot;: &quot;wpdt.evidence.v1&quot;') !== false
-        && strpos($structured_evidence_output, '&quot;observed_value&quot;: false') !== false
-        && strpos($structured_evidence_output, 'Runtime cache hit rate was not measured.') !== false,
-    'includes the complete structured evidence payload in the copied dashboard report'
+    strpos($structured_evidence_output, 'Evidence data (JSON):') !== false,
+    'adds the structured evidence section to the copied dashboard report'
+);
+wpdt_dashboard_check(
+    strpos($structured_evidence_output, '&quot;schema&quot;: &quot;wpdt.evidence.v1&quot;') !== false,
+    'preserves the structured evidence schema in the dashboard report'
+);
+wpdt_dashboard_check(
+    strpos($structured_evidence_output, '&quot;observed_value&quot;: false') !== false,
+    'preserves boolean observed values in the dashboard evidence JSON'
+);
+wpdt_dashboard_check(
+    strpos($structured_evidence_output, 'Runtime cache hit rate was not measured.') !== false,
+    'preserves evidence limitations in the dashboard report'
 );
 
 echo PHP_EOL . sprintf('%d passed, %d failed.', $passed, $failed) . PHP_EOL;

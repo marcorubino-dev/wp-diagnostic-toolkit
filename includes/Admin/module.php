@@ -6,30 +6,7 @@ $results = isset($diagnostic['results']) && is_array($diagnostic['results'])
     ? $diagnostic['results']
     : array();
 
-$format_observed_value = function ($value) {
-    if ($value === null) {
-        return 'null';
-    }
-
-    if (is_bool($value)) {
-        return $value ? 'true' : 'false';
-    }
-
-    return $value === '' ? '""' : (string) $value;
-};
-
-$format_evidence_data = function ($evidence) {
-    if (! is_array($evidence)) {
-        return null;
-    }
-
-    $encoded = json_encode(
-        $evidence,
-        JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE
-    );
-
-    return $encoded !== false ? $encoded : null;
-};
+require_once dirname(__DIR__) . '/Core/EvidenceFormatter.php';
 
 $counts = array(
     'pass'     => 0,
@@ -80,7 +57,7 @@ foreach ($results as $check) {
         $report_lines[] = 'Error code: ' . $check['error_code'];
     }
     if (array_key_exists('value', $check) && (is_scalar($check['value']) || $check['value'] === null)) {
-        $report_lines[] = 'Observed value: ' . $format_observed_value($check['value']);
+        $report_lines[] = 'Observed value: ' . \WPDT\Core\EvidenceFormatter::format_observed_value($check['value']);
     }
 
     foreach (array('description' => 'Interpretation', 'evidence' => 'Observed evidence', 'recommendation' => 'Next step') as $key => $label) {
@@ -89,7 +66,7 @@ foreach ($results as $check) {
         }
     }
 
-    $evidence_data = isset($check['evidence_data']) ? $format_evidence_data($check['evidence_data']) : null;
+    $evidence_data = isset($check['evidence_data']) ? \WPDT\Core\EvidenceFormatter::encode_json($check['evidence_data'], true) : null;
     if ($evidence_data !== null) {
         $report_lines[] = 'Evidence data (JSON):';
         foreach (explode("\n", $evidence_data) as $evidence_line) {
@@ -260,7 +237,7 @@ $report_text = implode("\n", $report_lines);
                         ?>
                         <tr>
                             <td><strong><?php echo esc_html(isset($check['name']) ? $check['name'] : 'Unnamed check'); ?></strong></td>
-                            <td><?php echo esc_html(array_key_exists('value', $check) && (is_scalar($check['value']) || $check['value'] === null) ? $format_observed_value($check['value']) : ''); ?></td>
+                            <td><?php echo esc_html(array_key_exists('value', $check) && (is_scalar($check['value']) || $check['value'] === null) ? \WPDT\Core\EvidenceFormatter::format_observed_value($check['value']) : ''); ?></td>
                             <td>
                                 <span class="wpdt-check-status wpdt-check-status-<?php echo esc_attr($status); ?>">
                                     <span aria-hidden="true"><?php echo esc_html($icon); ?></span>

@@ -8,6 +8,8 @@
 
 namespace WPDT\Core;
 
+require_once __DIR__ . '/EvidenceFormatter.php';
+
 final class DiagnosticResultPresenter
 {
     /**

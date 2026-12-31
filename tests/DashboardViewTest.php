@@ -353,6 +353,10 @@ $structured_evidence_output = wpdt_render_dashboard(array(
 ));
 
 wpdt_dashboard_check(
+    strpos($structured_evidence_output, 'Evidence basis: Not assessed') !== false,
+    'includes an explicit evidence-confidence fallback in copied findings'
+);
+wpdt_dashboard_check(
     substr_count($structured_evidence_output, 'Evidence data (JSON):') === 2,
     'includes structured evidence in both the full report and individual finding copy'
 );

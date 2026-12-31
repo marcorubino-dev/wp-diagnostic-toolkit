@@ -335,7 +335,7 @@ $structured_evidence_output = wpdt_render_dashboard(array(
         'results' => array(
             array(
                 'name' => 'Cache inspection',
-                'status' => 'pass',
+                'status' => 'warning',
                 'outcome' => 'pass',
                 'description' => 'Cache is configured.',
                 'evidence' => 'The cache configuration was inspected.',

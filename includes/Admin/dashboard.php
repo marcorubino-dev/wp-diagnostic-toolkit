@@ -575,6 +575,7 @@ $module_pages = array(
                                 'Check: ' . $check['name'],
                                 'Status: ' . strtoupper($status),
                                 'Outcome: ' . ($outcome !== '' ? strtoupper($outcome) : 'LEGACY'),
+                                'Evidence basis: ' . (isset($check['confidence_label']) ? $check['confidence_label'] : 'Not assessed'),
                                 'Interpretation: ' . $check['description'],
                             );
 

@@ -590,6 +590,17 @@ $module_pages = array(
                                 $finding_lines[] = 'Observed evidence: ' . $check['evidence'];
                             }
 
+                            $finding_evidence_data = isset($check['evidence_data'])
+                                ? $format_evidence_data($check['evidence_data'])
+                                : null;
+
+                            if ($finding_evidence_data !== null) {
+                                $finding_lines[] = 'Evidence data (JSON):';
+                                foreach (explode("\n", $finding_evidence_data) as $evidence_line) {
+                                    $finding_lines[] = '  ' . $evidence_line;
+                                }
+                            }
+
                             if (! empty($check['recommendation'])) {
                                 $finding_lines[] = 'Next step: ' . $check['recommendation'];
                             }

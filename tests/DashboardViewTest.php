@@ -353,8 +353,8 @@ $structured_evidence_output = wpdt_render_dashboard(array(
 ));
 
 wpdt_dashboard_check(
-    strpos($structured_evidence_output, 'Evidence data (JSON):') !== false,
-    'adds the structured evidence section to the copied dashboard report'
+    substr_count($structured_evidence_output, 'Evidence data (JSON):') === 2,
+    'includes structured evidence in both the full report and individual finding copy'
 );
 wpdt_dashboard_check(
     strpos($structured_evidence_output, '&quot;schema&quot;: &quot;wpdt.evidence.v1&quot;') !== false,
